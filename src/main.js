@@ -1,18 +1,15 @@
 (() => {
-const { cards, destinationLabels, interestLabels, stageLabels, signalLabels, presets, rankedCards, scoreCard } = window.feedData;
+const { cards, profiles, profileNames, cityLabels, userStageLabels, verticalLabels, rankedCards, scoreCard } = window.feedData;
+const { interestPicker, bindInterestPicker } = window.profileUI;
+const {icon,enhanceSelects} = window.appUI;
 
-const defaultProfile = structuredClone(presets[0].profile);
-let profile = structuredClone(defaultProfile);
-let activePreset = presets[0].id;
+let profile = structuredClone(profiles[0]);
+let activeProfileId = profiles[0].id;
 
 const app = document.querySelector('#app');
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-}
-
-function icon(name, className = '') {
-  return `<img class="ui-icon ${className}" src="./assets/uicons/fi-rr-${name}.svg" alt="" aria-hidden="true" />`;
 }
 
 function phone(kind) {
@@ -51,7 +48,7 @@ app.innerHTML = `
     <nav class="workspace-nav" aria-label="Разделы проекта">
       <a href="#comparison" data-view="comparison" aria-current="page">${icon('list')} Лента</a>
       <a href="#cards" data-view="cards">${icon('settings-sliders')} Карточки <span>${cards.length}</span></a>
-      <a href="#users" data-view="users">${icon('user')} Пользователи <span>6</span></a>
+      <a href="#users" data-view="users">${icon('user')} Пользователи <span>${profiles.length}</span></a>
     </nav>
     <main id="view-comparison" class="workspace">
       <section class="comparison" aria-label="Сравнение лент">
@@ -60,14 +57,15 @@ app.innerHTML = `
         <button class="text-button reveal-feed" id="reveal-feeds">Показать карточки</button>
       </section>
       <aside class="controls" aria-label="Параметры пользователя">
-        <div class="controls-head"><h2>Профиль</h2><span class="profile-mode" id="active-profile-mode">Настройка</span></div>
-        <div class="preset-grid" id="presets" aria-label="Профили для настройки"></div>
+        <div class="controls-head"><h2>Профиль</h2><span class="profile-mode" id="active-profile-mode"></span></div>
+        <label class="field-label" for="profile-select">${icon('user')} Пользователь</label><div class="select-wrap"><select id="profile-select"></select></div>
         <div class="divider"></div>
-        <label class="field-label" for="destination">Направление</label><div class="select-wrap"><select id="destination"></select></div>
-        <div class="field-label interest-heading" id="interests-label">Интересы</div><div class="interest-list" id="interests" role="group" aria-labelledby="interests-label"></div>
-        <label class="field-label" for="stage">Стадия</label><div class="select-wrap"><select id="stage"></select></div>
-        <label class="field-label field-label--spaced" for="signal">Последнее действие</label><div class="select-wrap"><select id="signal"></select></div>
-        <details class="model-details"><summary>Как работает подбор</summary><dl><div><dt>Направление</dt><dd>+48</dd></div><div><dt>Интересы</dt><dd>до +36</dd></div><div><dt>Стадия</dt><dd>+16</dd></div><div><dt>Последний поиск</dt><dd>+20</dd></div></dl><p>Равные оценки сохраняют исходный порядок.</p></details>
+        <label class="field-label" for="origin">${icon('map-pin')} Откуда</label><div class="select-wrap"><select id="origin"></select></div>
+        <label class="field-label field-label--spaced" for="destination">${icon('compass')} Куда</label><div class="select-wrap"><select id="destination"></select></div>
+        <div class="field-label interest-heading" id="interests-label">${icon('heart')} Интересы</div><div id="interests" role="group" aria-labelledby="interests-label"></div>
+        <label class="field-label" for="stage">${icon('calendar')} Стадия путешествия</label><div class="select-wrap"><select id="stage"></select></div>
+        <label class="field-label field-label--spaced" for="verticals">${icon('layers')} Вертикали</label><div class="select-wrap"><select id="verticals" multiple data-exclusive-value="none" data-empty-label="Не определены"></select></div>
+        <details class="model-details"><summary>Как работает подбор</summary><dl><div><dt>География</dt><dd>+48</dd></div><div><dt>Интересы</dt><dd>до +36</dd></div><div><dt>Стадия</dt><dd>+16</dd></div><div><dt>Вертикаль</dt><dd>+20</dd></div></dl><p>Интересы сопоставляются с темами карточек. Равные оценки сохраняют исходный порядок.</p></details>
       </aside>
     </main>
     <main id="view-cards" class="management-view" hidden></main>
@@ -80,11 +78,26 @@ const $ = selector => document.querySelector(selector);
 const selectOptions = (values, selected) => Object.entries(values).map(([value, label]) => `<option value="${value}" ${value === selected ? 'selected' : ''}>${escapeHtml(label)}</option>`).join('');
 
 function renderControls() {
-  $('#presets').innerHTML = presets.map(p => `<button class="preset ${activePreset === p.id ? 'preset--active' : ''}" data-preset="${p.id}" aria-pressed="${activePreset === p.id}"><span class="preset-icon">${icon(p.icon)}</span><span><strong>${escapeHtml(p.profile.name)}</strong><small>${escapeHtml(destinationLabels[p.profile.destination])}</small></span></button>`).join('');
-  $('#destination').innerHTML = selectOptions(destinationLabels, profile.destination);
-  $('#stage').innerHTML = selectOptions(stageLabels, profile.stage);
-  $('#signal').innerHTML = selectOptions(signalLabels, profile.signal);
-  $('#interests').innerHTML = Object.entries(interestLabels).map(([id, label]) => `<button class="interest ${profile.interests.includes(id) ? 'interest--active' : ''}" data-interest="${id}" aria-pressed="${profile.interests.includes(id)}">${label}${profile.interests.includes(id) ? icon('check', 'selected-check') : ''}</button>`).join('');
+  $('#profile-select').innerHTML = `${activeProfileId?'':'<option value="">Свои параметры</option>'}${selectOptions(Object.fromEntries(profiles.map(p=>[p.id,profileNames[p.id]])),activeProfileId)}`;
+  $('#active-profile-mode').textContent = activeProfileId ? profile.id : 'Свои параметры';
+  $('#origin').innerHTML = selectOptions(cityLabels, profile.origin);
+  $('#destination').innerHTML = selectOptions(cityLabels, profile.destination);
+  $('#stage').innerHTML = selectOptions(userStageLabels, profile.stage);
+  $('#verticals').innerHTML = Object.entries({...verticalLabels,none:'Не определены'}).map(([value,label])=>`<option value="${value}" ${(value==='none'?!profile.verticals.length:profile.verticals.includes(value))?'selected':''}>${escapeHtml(label)}</option>`).join('');
+  $('#interests').innerHTML = interestPicker(profile.interests);
+  bindInterestPicker($('#interests .profile-interest-picker'), selected=>{
+    profile.interests=selected;
+    markCustomProfile();renderFeeds();revealFeeds();
+  });
+  enhanceSelects();
+}
+
+function markCustomProfile() {
+  activeProfileId=null;
+  const select=$('#profile-select');
+  if(!select.querySelector('option[value=""]'))select.insertAdjacentHTML('afterbegin','<option value="">Свои параметры</option>');
+  select.value='';$('#active-profile-mode').textContent='Свои параметры';
+  enhanceSelects();
 }
 
 function renderCard(item, kind, index) {
@@ -117,30 +130,17 @@ function showCard(id, kind) {
   $('#card-dialog').showModal();
 }
 
-$('#presets').addEventListener('click', event => {
-  const button = event.target.closest('[data-preset]');
-  if (!button) return;
-  const preset = presets.find(p => p.id === button.dataset.preset);
-  profile = structuredClone(preset.profile);
-  activePreset = preset.id;
-  $('#active-profile-mode').textContent = 'Настройка';
+$('#profile-select').addEventListener('change', event => {
+  const selected=profiles.find(p=>p.id===event.target.value);if(!selected)return;
+  profile = structuredClone(selected);
+  activeProfileId = selected.id;
   renderControls(); renderFeeds(); revealFeeds();
 });
 
-$('#interests').addEventListener('click', event => {
-  const button = event.target.closest('[data-interest]');
-  if (!button) return;
-  const interest = button.dataset.interest;
-  profile.interests = profile.interests.includes(interest) ? profile.interests.filter(i => i !== interest) : [...profile.interests, interest];
-  activePreset = null; renderControls(); renderFeeds(); revealFeeds();
-  $('#active-profile-mode').textContent = 'Свои параметры';
-});
-
-for (const key of ['destination', 'stage', 'signal']) {
+for (const key of ['origin', 'destination', 'stage', 'verticals']) {
   $(`#${key}`).addEventListener('change', event => {
-    profile[key] = event.target.value;
-    activePreset = null; renderControls(); renderFeeds(); revealFeeds();
-    $('#active-profile-mode').textContent = 'Свои параметры';
+    profile[key] = key==='verticals' ? [...event.target.selectedOptions].map(option=>option.value).filter(value=>value!=='none') : event.target.value;
+    markCustomProfile();renderFeeds();revealFeeds();
   });
 }
 
@@ -156,13 +156,13 @@ $('#card-dialog').addEventListener('click', event => { if (event.target === $('#
 renderControls();
 renderFeeds();
 window.feedApp = {
-  refresh() { renderControls(); renderFeeds(); },
+  refresh() {
+    if(activeProfileId)profile=structuredClone(profiles.find(p=>p.id===activeProfileId));
+    renderControls();renderFeeds();
+  },
   applyProfile(selected) {
     profile = structuredClone(selected);
-    activePreset = selected.split === 'tuning' ? selected.id : null;
-    $('#active-profile-mode').textContent = selected.split === 'evaluation'
-      ? `Оценка · ${selected.name}`
-      : 'Настройка';
+    activeProfileId = selected.id;
     renderControls(); renderFeeds();
     requestAnimationFrame(revealFeeds);
   },

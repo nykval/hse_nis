@@ -1,17 +1,8 @@
 (() => {
-  const destinationLabels = {
-    none:'Не выбрано', russia:'Россия', moscow:'Москва', moscow_region:'Московская область', petersburg:'Санкт-Петербург', leningrad_region:'Ленинградская область', vyborg:'Выборг', tikhvin:'Тихвин', sochi:'Сочи', krasnodar:'Краснодарский край', gelendzhik:'Геленджик', altai:'Республика Алтай', karelia:'Карелия', kalmykia:'Калмыкия', komi:'Коми', yaroslavl:'Ярославль и область', tula:'Тула', kazan:'Казань', murmansk:'Мурманская область', veliky_novgorod:'Великий Новгород', voronezh:'Воронежская область', irkutsk:'Иркутская область / Байкал', perm:'Пермский край', vladimir:'Владимир', yelets:'Елец', tver:'Тверь', nizhny:'Нижний Новгород', murom:'Муром', suzdal:'Суздаль', caucasus:'Кавказ', dagestan:'Дагестан', dombay:'Домбай', kaliningrad:'Калининград', turkey:'Турция', egypt:'Египет', thailand:'Таиланд', china:'Китай', vietnam:'Вьетнам', armenia:'Армения', montenegro:'Черногория', goa:'Гоа', bali:'Бали', asia:'Азия',
-  };
-  const interestLabels = { routes:'Маршруты', hotels:'Отели', food:'Еда', nature:'Природа', family:'С детьми', culture:'Культура', activities:'Активности', tips:'Советы', events:'События', wellness:'Отдых и спа', pets:'С питомцем', gear:'Экипировка' };
-  const stageLabels = { none:'Не выбрано', explore:'Присматриваюсь', plan:'Планирую', booked:'Билеты куплены', on_trip:'В путешествии', after:'После поездки' };
-  const signalLabels = { none:'Нет сигнала', flight:'Искал авиабилеты', train:'Искал поезд', hotel:'Искал отели', bus:'Искал автобус' };
-  const formatLabels = { guide:'Гид / инструкция', collection:'Подборка', story:'История / впечатление', promotion:'Промобаннер', video:'Видео' };
-  const currencyLabels = { evergreen:'Без явного срока', seasonal:'Сезонная', time_sensitive:'Требует проверки условий' };
-  const freshnessLabels = { not_required:'Без указанного срока', unverified:'Не проверена', verified:'Подтверждена', expired:'Срок истёк' };
-  const reviewLabels = { labeled:'Размечена', reviewed:'Проверена вторым участником', needs_source:'Нужен первоисточник', edited:'Изменена после проверки' };
-  const seasonLabels = { spring:'Весна', summer:'Лето', autumn:'Осень', winter:'Зима' };
-  const audienceLabels = { seniors:'Пассажиры 60+', experienced:'Опытные туристы', pet_owners:'С питомцем' };
-  const storageKeys = { cards:'tutu-lab:cards:v1', profiles:'tutu-lab:profiles:v1' };
+  const {cityLabels,stageLabels:userStageLabels,verticalLabels,interestLabels:userInterestLabels} = window.userSchema;
+  const {fields, geographyLabels, tripStatusLabels, interestLabels, cardTypeLabels, materialLabels, currencyLabels} = window.cardSchema;
+  const profileNames = window.profileNames;
+  const storageKeys = {cards:'tutu-lab:cards:v2', legacyCards:'tutu-lab:cards:v1', profiles:'tutu-lab:profiles:v3', legacyProfiles:'tutu-lab:profiles:v2'};
   const storageWarnings = [];
   function readSaved(key) {
     try { const text = localStorage.getItem(key); return text ? JSON.parse(text) : {}; }
@@ -21,85 +12,119 @@
     try { localStorage.setItem(key, JSON.stringify(value)); return true; }
     catch { return false; }
   }
-  const reviews = new Map((window.cardAnnotationReview?.decisions || []).map(r => [r.id,r]));
-  const annotations = new Map(window.cardAnnotations.map(a => [a.id,a]));
-  const baseCards = window.cardManifest.map(([id,sourceTitle,width,height,type]) => {
-    const label = structuredClone(annotations.get(id));
-    const review = reviews.get(id);
-    if (review) {
-      Object.assign(label, structuredClone(review.overrides || {}));
-      Object.assign(label.annotation, { status:review.status, reviewer:window.cardAnnotationReview.reviewer, reviewedAt:window.cardAnnotationReview.reviewedAt, decision:review.decision });
-    }
-    return { ...label, sourceTitle, width, height, type, geographyRole:label.geographyRole || 'destination', image:`./cards/2026-11-14/${String(id).padStart(3,'0')}.png`, dataset:'2026-11-14' };
-  });
+  const reviews = new Map((window.cardAnnotationReview?.decisions || []).map(r=>[r.id,r]));
+  const annotations = new Map(window.cardAnnotations.map(a=>[a.id,a]));
   const savedCards = readSaved(storageKeys.cards);
+  const legacyCards = readSaved(storageKeys.legacyCards);
   const savedProfiles = readSaved(storageKeys.profiles);
+  const legacyProfiles = readSaved(storageKeys.legacyProfiles);
   const baseProfiles = structuredClone(window.syntheticProfiles);
-  function validateCard(item) {
-    if (!item.title?.trim()) return 'Укажите название карточки.';
-    for (const [field, labels] of [['destinations',destinationLabels],['interests',interestLabels],['stages',stageLabels]]) {
-      if (!Array.isArray(item[field]) || item[field].some(k => !Object.hasOwn(labels,k) || k === 'none') || new Set(item[field]).size !== item[field].length) return 'Проверьте метки карточки.';
+  const editedCards = {};
+
+  function validKeys(values, labels) {
+    return Array.isArray(values) && new Set(values).size===values.length
+      && values.every(key=>Object.hasOwn(labels,key));
+  }
+  function validateCard(card) {
+    if (!card || Object.keys(card).length!==fields.length || fields.some(key=>!Object.hasOwn(card,key))) return 'Проверьте поля карточки.';
+    if (!card.geography || Object.keys(card.geography).length!==Object.keys(geographyLabels).length
+      || Object.entries(geographyLabels).some(([level,labels])=>!validKeys(card.geography[level],labels))) return 'Проверьте географию.';
+    if (!validKeys(card.tripStatuses,tripStatusLabels) || !card.tripStatuses.length
+      || (card.tripStatuses.includes('none') && card.tripStatuses.length>1)) return 'Выберите стадии или «Не определён».';
+    if (!validKeys(card.topics,interestLabels)) return 'Выберите темы из справочника.';
+    if (!validKeys(card.vertical,verticalLabels) || !card.vertical.length
+      || (card.vertical.includes('none') && card.vertical.length>1)) return 'Выберите вертикали или «Не определена».';
+    for (const [field,labels] of [['cardType',cardTypeLabels],['materialType',materialLabels],['currency',currencyLabels]]) {
+      if (!Object.hasOwn(labels,card[field])) return 'Проверьте тип карточки, тип материала и актуальность.';
     }
-    if (!item.interests.length || !item.stages.length) return 'Выберите хотя бы одну тему и стадию.';
-    if (!Object.hasOwn(formatLabels,item.format) || !Object.hasOwn(currencyLabels,item.currency?.kind) || !Object.hasOwn(freshnessLabels,item.currency?.status) || (item.signal && !Object.hasOwn(signalLabels,item.signal))) return 'Проверьте формат, актуальность и сигнал.';
-    if (!['destination','origin'].includes(item.geographyRole)) return 'Проверьте роль географии.';
-    if (!Array.isArray(item.currency.seasons) || item.currency.seasons.some(s => !Object.hasOwn(seasonLabels,s))) return 'Проверьте сезон.';
-    if (!Array.isArray(item.audience) || item.audience.some(k => !Object.hasOwn(audienceLabels,k))) return 'Проверьте аудиторию.';
-    if (item.currency.kind === 'time_sensitive' && item.currency.status === 'not_required') return 'Для материала с изменяемыми условиями укажите статус проверки.';
-    for (const key of ['validFrom','validUntil','checkedAt']) {
-      const date = item.currency[key];
-      if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00`)) || new Date(`${date}T12:00:00Z`).toISOString().slice(0,10) !== date)) return 'Укажите корректные даты.';
-    }
-    if (item.currency.validFrom && item.currency.validUntil && item.currency.validFrom > item.currency.validUntil) return 'Конец периода должен быть не раньше начала.';
-    if (item.currency.status === 'verified' && (!item.currency.checkedAt || !item.currency.source?.trim())) return 'Для подтверждения укажите дату проверки и источник.';
     return '';
   }
-  function validateProfile(p) {
-    if (!p.name?.trim() || !p.title?.trim()) return 'Укажите имя и название сценария.';
-    if (!Number.isInteger(p.age) || p.age < 18 || p.age > 100) return 'Возраст должен быть от 18 до 100 лет.';
-    if (!Number.isInteger(p.duration) || p.duration < 0 || p.duration > 365) return 'Длительность должна быть от 0 до 365 дней.';
-    if (!Object.hasOwn(destinationLabels,p.destination) || !Object.hasOwn(stageLabels,p.stage) || !Object.hasOwn(signalLabels,p.signal) || !Array.isArray(p.interests) || p.interests.some(k => !Object.hasOwn(interestLabels,k)) || new Set(p.interests).size !== p.interests.length) return 'Проверьте параметры профиля.';
-    return '';
+
+  function migrateCard(label, old, type) {
+    if (!Array.isArray(old?.destinations) || !Array.isArray(old.stages) || !old.currency) return null;
+    const base = window.cardFields.fromAnnotation(label,type);
+    const derived = window.cardFields.fromAnnotation({...label,stages:old.stages,currency:old.currency},type);
+    if (JSON.stringify(old.destinations)!==JSON.stringify(label.destinations)) base.geography=window.cardFields.geographyFromPlaces(old.destinations);
+    base.tripStatuses=derived.tripStatuses.length ? derived.tripStatuses : ['none'];
+    base.currency=old.currency.status==='expired' ? 'expired' : old.currency.status==='verified' ? 'active' : derived.currency;
+    if (old.signal!==label.signal) base.vertical=[old.signal || 'none'];
+    if (old.format!==label.format) {
+      const material = {guide:'guide', collection:'collection', story:'review', promotion:'promotion'};
+      if (material[old.format]) base.materialType=material[old.format];
+    }
+    return base;
   }
-  const cards = baseCards.map(c => {
-    const saved = savedCards?.[c.id];
-    return saved && !validateCard({...c,...saved}) ? {...c,...saved,id:c.id,image:c.image,width:c.width,height:c.height,type:c.type,dataset:c.dataset,sourceTitle:c.sourceTitle} : structuredClone(c);
+
+  const cards = window.cardManifest.map(([id,sourceTitle,width,height,type]) => {
+    const label = {...annotations.get(id),...reviews.get(id)?.overrides};
+    const old = legacyCards?.[id];
+    const stored = savedCards?.[id];
+    const saved = typeof stored?.vertical==='string'
+      ? {...stored, vertical:[stored.vertical]}
+      : stored || migrateCard(label,old,type);
+    const card = saved && !validateCard(saved) ? saved : window.cardFields.fromAnnotation(label,type);
+    if (saved && card===saved) editedCards[id]=card;
+    return {
+      id, title:typeof old?.title==='string' && old.title.trim() ? old.title : label.title || sourceTitle,
+      image:`./cards/2026-11-14/${String(id).padStart(3,'0')}.png`, width, height,
+      geographyRole:['origin','destination'].includes(old?.geographyRole) ? old.geographyRole : label.geographyRole,
+      fields:card,
+    };
   });
-  const profiles = baseProfiles.map(p => savedProfiles?.[p.id] && !validateProfile({...p,...savedProfiles[p.id]}) ? {...p,...savedProfiles[p.id],id:p.id,split:p.split} : structuredClone(p));
-  function persistCards() { return writeSaved(storageKeys.cards,Object.fromEntries(cards.filter(c => c.annotation.status === 'edited').map(c => [c.id,c]))); }
+  function validateProfile(p) {
+    const fields=['id','interests','destination','origin','stage','verticals'];
+    if (!p || Object.keys(p).length!==fields.length || fields.some(key=>!Object.hasOwn(p,key))) return 'Допустимы только ID, интересы, откуда, куда, стадия и вертикали.';
+    if (typeof p.id!=='string' || !Object.hasOwn(profileNames,p.id)) return 'Неизвестный ID пользователя.';
+    if (!Object.hasOwn(cityLabels,p.destination) || !Object.hasOwn(cityLabels,p.origin)) return 'Выберите город или «Не определён».';
+    if (!Object.hasOwn(userStageLabels,p.stage)) return 'Выберите стадию путешествия.';
+    if (!validKeys(p.verticals,verticalLabels) || p.verticals.includes('none')) return 'Выберите вертикали из списка.';
+    if (!Array.isArray(p.interests) || p.interests.some(k=>!Object.hasOwn(userInterestLabels,k)) || new Set(p.interests).size!==p.interests.length) return 'Выберите интересы из предложенного списка.';
+    return '';
+  }
+  const profiles = baseProfiles.map(p => {
+    const stored=savedProfiles?.[p.id] || legacyProfiles?.[p.id];
+    if(!stored)return structuredClone(p);
+    const candidate={...stored,id:p.id};
+    if(Object.hasOwn(candidate,'vertical') && !Object.hasOwn(candidate,'verticals')) {
+      candidate.verticals=candidate.vertical==='none'?[]:[candidate.vertical];
+      delete candidate.vertical;
+    }
+    return validateProfile(candidate)?structuredClone(p):structuredClone(candidate);
+  });
   function updateCard(id, changes) {
-    const index = cards.findIndex(c => c.id === id);
-    if (index < 0) throw new Error('Карточка не найдена.');
-    const current = cards[index];
-    const next = { ...current,...changes,id:current.id };
-    const error = validateCard(next); if (error) throw new Error(error);
-    next.geographyStatus = next.destinations.length ? 'specified' : 'unspecified';
-    next.annotation = {...current.annotation, status:'edited', author:'Локальная правка', date:new Date().toLocaleDateString('sv-SE'), reviewer:'', reviewedAt:'', decision:'Предыдущая независимая проверка не распространяется на эту редакцию.', note:changes.annotation?.note || ''};
-    Object.assign(current,next);
-    return persistCards();
+    const item = cards.find(c=>c.id===id);
+    if (!item) throw new Error('Карточка не найдена.');
+    const error = validateCard(changes);
+    if (error) throw new Error(error);
+    item.fields = structuredClone(changes);
+    editedCards[id] = item.fields;
+    return writeSaved(storageKeys.cards,editedCards);
   }
   function updateProfile(id, changes) {
     const p=profiles.find(p=>p.id === id); if(!p) throw new Error('Профиль не найден.');
-    const next={...p,...changes,id:p.id,split:p.split}; const error=validateProfile(next); if(error) throw new Error(error);
+    const next={...p,...changes,id:p.id}; const error=validateProfile(next); if(error) throw new Error(error);
     Object.assign(p,next);
     return writeSaved(storageKeys.profiles,Object.fromEntries(profiles.map(p=>[p.id,p])));
   }
-  function freshness(item, today = new Date().toLocaleDateString('sv-SE')) {
-    if (item.currency.validUntil && item.currency.validUntil < today) return 'expired';
-    if (item.currency.validFrom && item.currency.validFrom > today) return 'upcoming';
-    return item.currency.status;
-  }
   function scoreCard(item, profile) {
-    const parts=[];
-    if(profile.destination !== 'none' && item.geographyRole !== 'origin' && item.destinations.includes(profile.destination)) parts.push({label:'Совпадает направление',value:48});
-    const matched=profile.interests.filter(i=>item.interests.includes(i));
-    if(matched.length) parts.push({label:`Интересы: ${matched.map(i=>interestLabels[i].toLowerCase()).join(', ')}`,value:Math.min(matched.length*18,36)});
-    if(profile.stage !== 'none' && item.stages.includes(profile.stage)) parts.push({label:'Подходит к этапу поездки',value:16});
-    if(profile.signal === 'hotel' && item.interests.includes('hotels')) parts.push({label:'Недавний поиск отелей',value:20});
-    else if(profile.signal !== 'none' && item.signal === profile.signal) parts.push({label:'Недавний поиск транспорта',value:20});
-    return {score:parts.reduce((s,p)=>s+p.value,0),parts};
+    const {geography,topics,tripStatuses,vertical} = item.fields;
+    const parts = [];
+    const fromOrigin = item.geographyRole==='origin';
+    if (geography.city.includes(fromOrigin ? profile.origin : profile.destination)) {
+      parts.push({label:fromOrigin?'Совпадает город отправления':'Совпадает направление',value:48});
+    }
+    const matched = topics.filter(topic=>profile.interests.includes(topic));
+    if (matched.length) parts.push({label:`Темы: ${matched.map(i=>interestLabels[i]).join(', ')}`,value:Math.min(matched.length*18,36)});
+    if (tripStatuses.includes(profile.stage)) parts.push({label:'Подходит к стадии поездки',value:16});
+    const matchedVerticals = vertical.filter(key=>key!=='none' && profile.verticals.includes(key));
+    if (matchedVerticals.length) {
+      parts.push({label:`${matchedVerticals.length===1?'Вертикаль':'Вертикали'}: ${matchedVerticals.map(key=>verticalLabels[key]).join(', ')}`,value:20});
+    }
+    return {score:parts.reduce((sum,part)=>sum+part.value,0),parts};
   }
-  function rankedCards(profile) {return cards.map((item,originalIndex)=>({...item,...scoreCard(item,profile),originalIndex})).sort((a,b)=>b.score-a.score || a.originalIndex-b.originalIndex);}
-  const presets=profiles.filter(p=>p.split === 'tuning').map(p=>({id:p.id,label:p.title,description:p.name,icon:p.signal === 'train'?'train':'sun',profile:p}));
-  window.feedData={cards,profiles,presets,destinationLabels,interestLabels,stageLabels,signalLabels,formatLabels,currencyLabels,freshnessLabels:{...freshnessLabels,upcoming:'Период ещё не начался'},reviewLabels,seasonLabels,audienceLabels,storageWarnings,scoreCard,rankedCards,updateCard,updateProfile,validateCard,validateProfile,freshness,baseCards,baseProfiles};
+  function rankedCards(profile) {
+    return cards.map((item,originalIndex)=>({...item,...scoreCard(item,profile),originalIndex}))
+      .sort((a,b)=>b.score-a.score || a.originalIndex-b.originalIndex);
+  }
+  window.feedData={cards,profiles,profileNames,cityLabels,userStageLabels,verticalLabels,userInterestLabels,storageWarnings,scoreCard,rankedCards,updateCard,updateProfile,validateCard,validateProfile};
 })();

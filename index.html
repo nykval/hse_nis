@@ -5,19 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f7f8fc" />
     <title>Туту × ВШЭ — лаборатория ленты</title>
-    <link rel="stylesheet" href="./src/style.css?v=23" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="stylesheet" href="./src/style.css?v=33" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <svg class="card-filter-definitions" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="card-image-outline" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="edge"/>
+        <feFlood flood-color="#9f6dff" result="brand"/>
+        <feComposite in="brand" in2="edge" operator="in" result="outline"/>
+        <feComposite in="SourceGraphic" in2="outline" operator="over"/>
+      </filter>
+    </svg>
     <div id="app"><div style="padding:48px;font:16px Arial,sans-serif;color:#25304a">Загрузка…</div></div>
     <script src="./src/card-manifest.js?v=21"></script>
     <script src="./src/annotations.js?v=22"></script>
     <script src="./src/annotation-review.js?v=22"></script>
-    <script src="./src/profiles.js?v=22"></script>
-    <script src="./src/data.js?v=22"></script>
-    <script src="./src/main.js?v=23"></script>
-    <script src="./src/settings.js?v=23"></script>
+    <script src="./src/user-schema.js?v=28"></script>
+    <script src="./src/card-schema.js?v=29"></script>
+    <script src="./src/card-fields.js?v=29"></script>
+    <script src="./src/profiles.js?v=30"></script>
+    <script src="./src/data.js?v=30"></script>
+    <script src="./src/profile-ui.js?v=31"></script>
+    <script src="./src/ui.js?v=33"></script>
+    <script src="./src/main.js?v=33"></script>
+    <script src="./src/settings.js?v=33"></script>
   </body>
 </html>
