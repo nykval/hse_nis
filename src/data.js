@@ -1,8 +1,8 @@
 (() => {
-  const {cityLabels,stageLabels:userStageLabels,verticalLabels,interestLabels:userInterestLabels} = window.userSchema;
+  const {stageLabels:userStageLabels,verticalLabels,presaleVerticalLabels,interestLabels:userInterestLabels} = window.userSchema;
   const {fields, geographyLabels, tripStatusLabels, interestLabels, cardTypeLabels, materialLabels, currencyLabels} = window.cardSchema;
   const profileNames = window.profileNames;
-  const storageKeys = {cards:'tutu-lab:cards:v2', legacyCards:'tutu-lab:cards:v1', profiles:'tutu-lab:profiles:v3', legacyProfiles:'tutu-lab:profiles:v2'};
+  const storageKeys = {cards:'tutu-lab:cards:v3', previousCards:'tutu-lab:cards:v2', legacyCards:'tutu-lab:cards:v1', profiles:'tutu-lab:profiles:v4', previousProfiles:'tutu-lab:profiles:v3', legacyProfiles:'tutu-lab:profiles:v2'};
   const storageWarnings = [];
   function readSaved(key) {
     try { const text = localStorage.getItem(key); return text ? JSON.parse(text) : {}; }
@@ -15,8 +15,10 @@
   const reviews = new Map((window.cardAnnotationReview?.decisions || []).map(r=>[r.id,r]));
   const annotations = new Map(window.cardAnnotations.map(a=>[a.id,a]));
   const savedCards = readSaved(storageKeys.cards);
+  const previousCards = readSaved(storageKeys.previousCards);
   const legacyCards = readSaved(storageKeys.legacyCards);
   const savedProfiles = readSaved(storageKeys.profiles);
+  const previousProfiles = readSaved(storageKeys.previousProfiles);
   const legacyProfiles = readSaved(storageKeys.legacyProfiles);
   const baseProfiles = structuredClone(window.syntheticProfiles);
   const editedCards = {};
@@ -24,6 +26,12 @@
   function validKeys(values, labels) {
     return Array.isArray(values) && new Set(values).size===values.length
       && values.every(key=>Object.hasOwn(labels,key));
+  }
+  function validDate(value) {
+    if (value==='') return true;
+    if (typeof value!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const time=Date.parse(value);
+    return Number.isFinite(time) && new Date(time).toISOString().slice(0,10)===value;
   }
   function validateCard(card) {
     if (!card || Object.keys(card).length!==fields.length || fields.some(key=>!Object.hasOwn(card,key))) return 'Проверьте поля карточки.';
@@ -37,6 +45,7 @@
     for (const [field,labels] of [['cardType',cardTypeLabels],['materialType',materialLabels],['currency',currencyLabels]]) {
       if (!Object.hasOwn(labels,card[field])) return 'Проверьте тип карточки, тип материала и актуальность.';
     }
+    if (![card.createdAt,card.publishedAt,card.validUntil].every(validDate)) return 'Проверьте даты карточки.';
     return '';
   }
 
@@ -47,6 +56,7 @@
     if (JSON.stringify(old.destinations)!==JSON.stringify(label.destinations)) base.geography=window.cardFields.geographyFromPlaces(old.destinations);
     base.tripStatuses=derived.tripStatuses.length ? derived.tripStatuses : ['none'];
     base.currency=old.currency.status==='expired' ? 'expired' : old.currency.status==='verified' ? 'active' : derived.currency;
+    base.validUntil=old.currency.validUntil || '';
     if (old.signal!==label.signal) base.vertical=[old.signal || 'none'];
     if (old.format!==label.format) {
       const material = {guide:'guide', collection:'collection', story:'review', promotion:'promotion'};
@@ -58,11 +68,16 @@
   const cards = window.cardManifest.map(([id,sourceTitle,width,height,type]) => {
     const label = {...annotations.get(id),...reviews.get(id)?.overrides};
     const old = legacyCards?.[id];
-    const stored = savedCards?.[id];
-    const saved = typeof stored?.vertical==='string'
-      ? {...stored, vertical:[stored.vertical]}
-      : stored || migrateCard(label,old,type);
-    const card = saved && !validateCard(saved) ? saved : window.cardFields.fromAnnotation(label,type);
+    const previous = previousCards?.[id];
+    const fallback = window.cardFields.fromAnnotation(label,type);
+    const migrated = previous && {
+      createdAt:fallback.createdAt, publishedAt:fallback.publishedAt, validUntil:old?.currency?.validUntil || fallback.validUntil,
+      ...previous,
+      vertical:typeof previous.vertical==='string' ? [previous.vertical] : previous.vertical,
+      materialType:previous.materialType==='digest' ? 'collection' : previous.materialType,
+    };
+    const saved = savedCards?.[id] || migrated || migrateCard(label,old,type);
+    const card = saved && !validateCard(saved) ? saved : fallback;
     if (saved && card===saved) editedCards[id]=card;
     return {
       id, title:typeof old?.title==='string' && old.title.trim() ? old.title : label.title || sourceTitle,
@@ -72,24 +87,33 @@
     };
   });
   function validateProfile(p) {
-    const fields=['id','interests','destination','origin','stage','verticals'];
-    if (!p || Object.keys(p).length!==fields.length || fields.some(key=>!Object.hasOwn(p,key))) return 'Допустимы только ID, интересы, откуда, куда, стадия и вертикали.';
+    const keys=['id','interests','stage','presales'];
+    if (!p || Object.keys(p).length!==keys.length || keys.some(key=>!Object.hasOwn(p,key))) return 'Проверьте поля профиля.';
     if (typeof p.id!=='string' || !Object.hasOwn(profileNames,p.id)) return 'Неизвестный ID пользователя.';
-    if (!Object.hasOwn(cityLabels,p.destination) || !Object.hasOwn(cityLabels,p.origin)) return 'Выберите город или «Не определён».';
     if (!Object.hasOwn(userStageLabels,p.stage)) return 'Выберите стадию путешествия.';
-    if (!validKeys(p.verticals,verticalLabels) || p.verticals.includes('none')) return 'Выберите вертикали из списка.';
-    if (!Array.isArray(p.interests) || p.interests.some(k=>!Object.hasOwn(userInterestLabels,k)) || new Set(p.interests).size!==p.interests.length) return 'Выберите интересы из предложенного списка.';
+    if (!validKeys(p.interests,userInterestLabels)) return 'Выберите интересы из предложенного списка.';
+    if (!Array.isArray(p.presales)) return 'Проверьте пресейлы.';
+    for (const entry of p.presales) {
+      if (!entry || !validKeys(entry.verticals,presaleVerticalLabels)) return 'Выберите вертикали пресейла из списка.';
+      const {destination,tripStart,tripEnd,searchedAt}=entry;
+      if (!destination || Object.entries(geographyLabels).some(([level,labels])=>
+        destination[level]!=='' && !Object.hasOwn(labels,destination[level]))) return 'Проверьте географию пресейла.';
+      if (![tripStart,tripEnd,searchedAt].every(validDate) || (tripStart && tripEnd && tripStart>tripEnd)) return 'Проверьте даты пресейла. Конец поездки должен быть не раньше начала.';
+    }
     return '';
   }
   const profiles = baseProfiles.map(p => {
-    const stored=savedProfiles?.[p.id] || legacyProfiles?.[p.id];
-    if(!stored)return structuredClone(p);
-    const candidate={...stored,id:p.id};
-    if(Object.hasOwn(candidate,'vertical') && !Object.hasOwn(candidate,'verticals')) {
-      candidate.verticals=candidate.vertical==='none'?[]:[candidate.vertical];
-      delete candidate.vertical;
-    }
-    return validateProfile(candidate)?structuredClone(p):structuredClone(candidate);
+    const old=previousProfiles?.[p.id] || legacyProfiles?.[p.id];
+    const verticals=old?.verticals || (old?.vertical && old.vertical!=='none' ? [old.vertical] : []);
+    const migrated=old && {
+      id:p.id, stage:old.stage, interests:old.interests,
+      presales:old.destination!=='none' || verticals.length ? [{
+        destination:window.cardFields.completeDestination({city:old.destination==='none' ? '' : old.destination}),
+        verticals, tripStart:'', tripEnd:'', searchedAt:'',
+      }] : [],
+    };
+    const candidate=savedProfiles?.[p.id] || migrated;
+    return candidate && !validateProfile(candidate) ? structuredClone(candidate) : p;
   });
   function updateCard(id, changes) {
     const item = cards.find(c=>c.id===id);
@@ -106,25 +130,5 @@
     Object.assign(p,next);
     return writeSaved(storageKeys.profiles,Object.fromEntries(profiles.map(p=>[p.id,p])));
   }
-  function scoreCard(item, profile) {
-    const {geography,topics,tripStatuses,vertical} = item.fields;
-    const parts = [];
-    const fromOrigin = item.geographyRole==='origin';
-    if (geography.city.includes(fromOrigin ? profile.origin : profile.destination)) {
-      parts.push({label:fromOrigin?'Совпадает город отправления':'Совпадает направление',value:48});
-    }
-    const matched = topics.filter(topic=>profile.interests.includes(topic));
-    if (matched.length) parts.push({label:`Темы: ${matched.map(i=>interestLabels[i]).join(', ')}`,value:Math.min(matched.length*18,36)});
-    if (tripStatuses.includes(profile.stage)) parts.push({label:'Подходит к стадии поездки',value:16});
-    const matchedVerticals = vertical.filter(key=>key!=='none' && profile.verticals.includes(key));
-    if (matchedVerticals.length) {
-      parts.push({label:`${matchedVerticals.length===1?'Вертикаль':'Вертикали'}: ${matchedVerticals.map(key=>verticalLabels[key]).join(', ')}`,value:20});
-    }
-    return {score:parts.reduce((sum,part)=>sum+part.value,0),parts};
-  }
-  function rankedCards(profile) {
-    return cards.map((item,originalIndex)=>({...item,...scoreCard(item,profile),originalIndex}))
-      .sort((a,b)=>b.score-a.score || a.originalIndex-b.originalIndex);
-  }
-  window.feedData={cards,profiles,profileNames,cityLabels,userStageLabels,verticalLabels,userInterestLabels,storageWarnings,scoreCard,rankedCards,updateCard,updateProfile,validateCard,validateProfile};
+  window.feedData={cards,profiles,profileNames,userStageLabels,verticalLabels,userInterestLabels,storageWarnings,updateCard,updateProfile,validateCard,validateProfile};
 })();

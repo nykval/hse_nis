@@ -1,10 +1,12 @@
 (() => {
-const { cards, profiles, profileNames, cityLabels, userStageLabels, verticalLabels, rankedCards, scoreCard } = window.feedData;
-const { interestPicker, bindInterestPicker } = window.profileUI;
+const { cards, profiles, profileNames, userStageLabels } = window.feedData;
+const { rankedCards, isLargeCard, weights } = window.feedScoring;
+const { interestPicker, bindInterestPicker, presaleEditor, bindPresales } = window.profileUI;
 const {icon,enhanceSelects} = window.appUI;
 
 let profile = structuredClone(profiles[0]);
 let activeProfileId = profiles[0].id;
+let ranked = [];
 
 const app = document.querySelector('#app');
 
@@ -60,12 +62,10 @@ app.innerHTML = `
         <div class="controls-head"><h2>Профиль</h2><span class="profile-mode" id="active-profile-mode"></span></div>
         <label class="field-label" for="profile-select">${icon('user')} Пользователь</label><div class="select-wrap"><select id="profile-select"></select></div>
         <div class="divider"></div>
-        <label class="field-label" for="origin">${icon('map-pin')} Откуда</label><div class="select-wrap"><select id="origin"></select></div>
-        <label class="field-label field-label--spaced" for="destination">${icon('compass')} Куда</label><div class="select-wrap"><select id="destination"></select></div>
-        <div class="field-label interest-heading" id="interests-label">${icon('heart')} Интересы</div><div id="interests" role="group" aria-labelledby="interests-label"></div>
         <label class="field-label" for="stage">${icon('calendar')} Стадия путешествия</label><div class="select-wrap"><select id="stage"></select></div>
-        <label class="field-label field-label--spaced" for="verticals">${icon('layers')} Вертикали</label><div class="select-wrap"><select id="verticals" multiple data-exclusive-value="none" data-empty-label="Не определены"></select></div>
-        <details class="model-details"><summary>Как работает подбор</summary><dl><div><dt>География</dt><dd>+48</dd></div><div><dt>Интересы</dt><dd>до +36</dd></div><div><dt>Стадия</dt><dd>+16</dd></div><div><dt>Вертикаль</dt><dd>+20</dd></div></dl><p>Интересы сопоставляются с темами карточек. Равные оценки сохраняют исходный порядок.</p></details>
+        <div class="field-label interest-heading" id="interests-label">${icon('heart')} Интересы</div><div id="interests" role="group" aria-labelledby="interests-label"></div>
+        <div id="feed-presales"></div>
+        <details class="model-details"><summary>Как работает скоринг</summary><dl><div><dt>География</dt><dd>до ${weights.geography}</dd></div><div><dt>Стадия</dt><dd>до ${weights.stage}</dd></div><div><dt>Темы и интересы</dt><dd>до ${weights.topics}</dd></div><div><dt>Вертикали</dt><dd>до ${weights.vertical}</dd></div></dl><p>Учитываются все пресейлы. Штрафы за повтор типа материала и размер применяются при выборе следующей карточки.</p></details>
       </aside>
     </main>
     <main id="view-cards" class="management-view" hidden></main>
@@ -80,10 +80,13 @@ const selectOptions = (values, selected) => Object.entries(values).map(([value, 
 function renderControls() {
   $('#profile-select').innerHTML = `${activeProfileId?'':'<option value="">Свои параметры</option>'}${selectOptions(Object.fromEntries(profiles.map(p=>[p.id,profileNames[p.id]])),activeProfileId)}`;
   $('#active-profile-mode').textContent = activeProfileId ? profile.id : 'Свои параметры';
-  $('#origin').innerHTML = selectOptions(cityLabels, profile.origin);
-  $('#destination').innerHTML = selectOptions(cityLabels, profile.destination);
   $('#stage').innerHTML = selectOptions(userStageLabels, profile.stage);
-  $('#verticals').innerHTML = Object.entries({...verticalLabels,none:'Не определены'}).map(([value,label])=>`<option value="${value}" ${(value==='none'?!profile.verticals.length:profile.verticals.includes(value))?'selected':''}>${escapeHtml(label)}</option>`).join('');
+  const presales=$('#feed-presales');
+  presales.innerHTML=presaleEditor(profile.presales);
+  bindPresales(presales, entries=>{
+    profile.presales=entries;
+    markCustomProfile();renderFeeds();revealFeeds();
+  });
   $('#interests').innerHTML = interestPicker(profile.interests);
   bindInterestPicker($('#interests .profile-interest-picker'), selected=>{
     profile.interests=selected;
@@ -101,13 +104,12 @@ function markCustomProfile() {
 }
 
 function renderCard(item, kind, index) {
-  return `<button class="feed-card${item.width > item.height ? ' feed-card--wide' : ''}" data-card="${item.id}" data-kind="${kind}" aria-label="${escapeHtml(item.title)}. Открыть объяснение позиции"><img src="${item.image}" alt="${escapeHtml(item.title)}" loading="${index < 6 ? 'eager' : 'lazy'}" /></button>`;
+  return `<button class="feed-card${isLargeCard(item) ? ' feed-card--wide' : ''}" data-card="${item.id}" data-kind="${kind}" aria-label="${escapeHtml(item.title)}. Открыть объяснение позиции"><img src="${item.image}" alt="${escapeHtml(item.title)}" loading="${index < 6 ? 'eager' : 'lazy'}" /></button>`;
 }
 
 function renderFeeds() {
-  const ranked = rankedCards(profile);
-  const staticItems = cards.map((item, originalIndex) => ({ ...item, ...scoreCard(item, profile), originalIndex }));
-  $('#static-cards').innerHTML = `<div class="card-grid">${staticItems.map((item, i) => renderCard(item, 'static', i)).join('')}</div>`;
+  ranked = rankedCards(profile);
+  $('#static-cards').innerHTML = `<div class="card-grid">${cards.map((item, i) => renderCard(item, 'static', i)).join('')}</div>`;
   $('#personalized-cards').innerHTML = `<div class="card-grid">${ranked.map((item, i) => renderCard(item, 'personalized', i)).join('')}</div>`;
 }
 
@@ -120,13 +122,36 @@ function revealFeeds() {
   }
 }
 
-function showCard(id, kind) {
-  const item = cards.find(c => c.id === id);
-  if (!item) return;
-  const { score, parts } = scoreCard(item, profile);
-  const staticPosition = cards.findIndex(c => c.id === id) + 1;
-  const rankPosition = rankedCards(profile).findIndex(c => c.id === id) + 1;
-  $('#dialog-body').innerHTML = `<div class="dialog-layout"><img class="dialog-image" src="${item.image}" alt="${escapeHtml(item.title)}"><div class="dialog-copy"><span class="section-number">#${String(id).padStart(3, '0')}</span><h2 id="dialog-title">${escapeHtml(item.title)}</h2><p>Без персонализации: <strong>№${staticPosition}</strong><br>Для пользователя: <strong>№${rankPosition}</strong></p><div class="dialog-score">${score} баллов</div>${parts.length ? `<ul class="reason-list">${parts.map(p => `<li><span>${escapeHtml(p.label)}</span><strong>+${p.value}</strong></li>`).join('')}</ul>` : '<p class="no-reason">Нет совпадений с профилем.</p>'}</div></div>`;
+const scoreFormat = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:2});
+const points = value => scoreFormat.format(value);
+const signedPoints = value => value<0 ? `−${points(-value)}` : `+${points(value)}`;
+
+function showCard(button) {
+  const id=Number(button.dataset.card);
+  const rankIndex=ranked.findIndex(card=>card.id===id);
+  if (rankIndex<0) return;
+  const {image,title,score,base,parts,modifiers}=ranked[rankIndex];
+  const staticPosition=cards.findIndex(card=>card.id===id)+1;
+  const staticActive=button.dataset.kind==='static';
+  const row=part=>`<li><span>${escapeHtml(part.label)}</span><strong class="${part.value<0?'is-penalty':''}">${part.max ? `${points(part.value)} <small>/ ${part.max}</small>` : signedPoints(part.value)}</strong></li>`;
+  $('#dialog-body').innerHTML = `<div class="score-layout">
+    <div class="score-preview"><img src="${image}" alt="${escapeHtml(title)}"></div>
+    <div class="score-copy">
+      <p class="score-card-id">Карточка №${String(id).padStart(3,'0')}</p>
+      <h2 id="dialog-title">${escapeHtml(title)}</h2>
+      <dl class="score-positions">
+        <div class="${staticActive?'is-current':''}"><dt>Без персонализации</dt><dd>№${staticPosition}</dd></div>
+        <div class="${staticActive?'':'is-current'}"><dt>Для пользователя</dt><dd>№${rankIndex+1}</dd></div>
+      </dl>
+      <div class="score-total"><span>Скор в персонализированной ленте</span><strong>${points(score)}</strong></div>
+      <section class="score-breakdown" aria-label="Детали расчёта">
+        <h3>Базовый скор <span>${points(base)} / 100</span></h3>
+        <ul>${parts.map(row).join('')}</ul>
+        ${modifiers.length ? `<h3>Бонусы и штрафы</h3><ul>${modifiers.map(row).join('')}</ul>` : ''}
+      </section>
+    </div>
+  </div>`;
+  button.classList.add('feed-card--selected');
   $('#card-dialog').showModal();
 }
 
@@ -137,18 +162,17 @@ $('#profile-select').addEventListener('change', event => {
   renderControls(); renderFeeds(); revealFeeds();
 });
 
-for (const key of ['origin', 'destination', 'stage', 'verticals']) {
-  $(`#${key}`).addEventListener('change', event => {
-    profile[key] = key==='verticals' ? [...event.target.selectedOptions].map(option=>option.value).filter(value=>value!=='none') : event.target.value;
-    markCustomProfile();renderFeeds();revealFeeds();
-  });
-}
+$('#stage').addEventListener('change', event=>{
+  profile.stage=event.target.value;
+  markCustomProfile();renderFeeds();revealFeeds();
+});
 
 $('.phones').addEventListener('click', event => {
   const button = event.target.closest('[data-card]');
-  if (button) showCard(Number(button.dataset.card), button.dataset.kind);
+  if (button) showCard(button);
 });
 
+$('#card-dialog').addEventListener('close',()=>$('.feed-card--selected')?.classList.remove('feed-card--selected'));
 $('#dialog-close').addEventListener('click', () => $('#card-dialog').close());
 $('#reveal-feeds').addEventListener('click', revealFeeds);
 $('#card-dialog').addEventListener('click', event => { if (event.target === $('#card-dialog')) $('#card-dialog').close(); });

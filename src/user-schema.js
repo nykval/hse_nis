@@ -9,6 +9,15 @@
   };
   const stageLabels = { planning:'Планирование', preparation:'Подготовка', on_trip:'В поездке' };
   const verticalLabels = { flight:'Самолёт', hotel:'Отель', train:'Поезд', suburban:'Электричка', bus:'Автобус', auto:'Авто', tours:'Туры', none:'Не определена' };
+  const ticketVerticals = ['flight','train','bus','suburban'];
+  const presaleGroups = [
+    ['Билеты', ['all_tickets', ...ticketVerticals]],
+    ['Жильё', ['hotel']],
+    ['Авто', ['auto']],
+    ['Туры', ['tours']],
+  ];
+  const presaleVerticalLabels = {...verticalLabels, all_tickets:'Все билеты'};
+  delete presaleVerticalLabels.none;
   // Profile interests and card topics share the same vocabulary.
   const interestGroups = [
     { id:'purpose', label:'Тип отдыха и цель поездки', values:[
@@ -72,5 +81,5 @@
     ] },
   ];
   const interestLabels=Object.fromEntries(interestGroups.flatMap(group=>group.values.map(([id,label])=>[id,label])));
-  window.userSchema={cityLabels,stageLabels,verticalLabels,interestGroups,interestLabels};
+  window.userSchema={cityLabels,stageLabels,verticalLabels,ticketVerticals,presaleGroups,presaleVerticalLabels,interestGroups,interestLabels};
 })();

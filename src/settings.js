@@ -1,13 +1,13 @@
 (() => {
   const D = window.feedData;
-  const {cards, profiles, profileNames, cityLabels, userStageLabels, verticalLabels, userInterestLabels} = D;
+  const {cards, profiles, profileNames, userStageLabels, verticalLabels, userInterestLabels} = D;
   const {
     geographyLabels, geographyFields, geographyText, tripStatusLabels,
     interestLabels, interestGroups, cardTypeLabels, materialLabels, currencyLabels,
   } = window.cardSchema;
-  const {interestPicker, bindInterestPicker} = window.profileUI;
+  const {interestPicker, bindInterestPicker, presaleEditor, bindPresales, readPresales, presaleSummary, formatDate} = window.profileUI;
   const {icon,enhanceSelects} = window.appUI;
-  const profileVerticalLabels = Object.fromEntries(Object.entries(verticalLabels).filter(([key])=>key!=='none'));
+  const {presaleVerticalLabels}=window.userSchema;
   const topicTerms = {item:'тему', choose:'Выбрать темы', search:'Поиск тем', placeholder:'Найти тему…'};
   const $ = selector=>document.querySelector(selector);
   const esc = value=>String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -24,7 +24,7 @@
     tripStatuses:['Статус поездки пользователя',tripStatusLabels], cardType:['Тип карточки',cardTypeLabels],
     materialType:['Тип материала',materialLabels], currency:['Актуальность',currencyLabels], vertical:['Вертикали',verticalLabels],
   };
-  const fieldIcons={geography:'map-pin',topics:'heart',tripStatuses:'calendar',cardType:'grid',materialType:'document',currency:'clock',vertical:'layers',verticals:'layers',origin:'map-pin',destination:'compass',stage:'calendar'};
+  const fieldIcons={geography:'map-pin',topics:'heart',tripStatuses:'calendar',cardType:'grid',materialType:'document',currency:'clock',vertical:'layers',stage:'calendar'};
   const filters = {query:'', ...Object.fromEntries(Object.keys(filterFields).map(key=>[key,'']))};
   let layout = 'grid';
 
@@ -107,9 +107,15 @@
     $('#user-list').innerHTML=profiles.map((p,index)=>`<article class="user-card">
       <div class="user-card-top"><div class="user-avatar avatar-${index}">${esc(profileNames[p.id][0])}</div><div class="user-identity"><h2 class="user-name">${esc(profileNames[p.id])}</h2><p>${esc(p.id)}</p></div><button class="icon-button user-edit" type="button" data-edit-user="${p.id}" aria-label="Изменить пользователя: ${esc(profileNames[p.id])}" title="Изменить">${icon('pencil')}</button></div>
       <dl class="profile-facts">
-        <div><dt>${icon('map-pin')} Откуда</dt><dd>${esc(cityLabels[p.origin])}</dd></div><div><dt>${icon('compass')} Куда</dt><dd>${esc(cityLabels[p.destination])}</dd></div>
-        <div><dt>${icon('calendar')} Стадия</dt><dd>${esc(userStageLabels[p.stage])}</dd></div><div><dt>${icon('layers')} Вертикали</dt><dd class="profile-verticals">${p.verticals.length?p.verticals.map(value=>`<span class="vertical-tag">${icon(value)}${esc(verticalLabels[value])}</span>`).join(''):'Не определены'}</dd></div>
+        <div><dt>${icon('calendar')} Стадия</dt><dd>${esc(userStageLabels[p.stage])}</dd></div>
       </dl>
+      <div class="user-field-label">${icon('layers')} Пресейлы</div>
+      ${p.presales.length ? `<div class="profile-presales">${p.presales.map(entry=>`<dl class="profile-facts presale-facts">
+        <div><dt>Куда</dt><dd>${esc(presaleSummary(entry))}</dd></div>
+        <div><dt>Вертикали</dt><dd>${esc(labelList(entry.verticals,presaleVerticalLabels) || 'Не определены')}</dd></div>
+        ${entry.tripStart || entry.tripEnd ? `<div><dt>Период поездки</dt><dd>${formatDate(entry.tripStart)} — ${formatDate(entry.tripEnd)}</dd></div>` : ''}
+        ${entry.searchedAt ? `<div><dt>Дата поиска</dt><dd>${formatDate(entry.searchedAt)}</dd></div>` : ''}
+      </dl>`).join('')}</div>` : '<p class="field-hint">Не определены</p>'}
       <div class="user-field-label">${icon('heart')} Интересы</div><div class="data-tags user-interests">${p.interests.length?p.interests.map(id=>tag(userInterestLabels[id])).join(''):'Не выбраны'}</div>
     </article>`).join('');
   }
@@ -132,6 +138,8 @@
       const hint=$('#empty-topic');
       if (hint) hint.hidden=selected.length>0;
     });
+    const presales=$('#manage-body .presale-fieldset');
+    if (presales) bindPresales(presales);
     $('#manage-dialog').showModal();
     $('#manage-dialog').scrollTop=0;
     enhanceSelects($('#manage-body'));
@@ -140,11 +148,14 @@
     return Object.entries(geographyFields).map(([level,label])=>
       `<div><dt>${esc(label)}</dt><dd>${esc(labelList(geography[level],geographyLabels[level]) || '—')}</dd></div>`).join('');
   }
+  function dateField(name,label,value) {
+    return `<label class="editor-field date-field"><span class="field-caption">${icon('calendar')}${esc(label)}</span><input type="date" name="${name}" value="${esc(value)}"></label>`;
+  }
   function editCard(id) {
     const item=cards.find(c=>c.id===id);
     if (!item) return;
-    const {geography,tripStatuses,topics,cardType,materialType,currency,vertical}=item.fields;
-    openEditor(`<form id="card-form" data-id="${id}"><div class="editor-heading"><h2 id="manage-title">${esc(item.title)}</h2></div>
+    const {geography,tripStatuses,topics,cardType,materialType,currency,vertical,createdAt,publishedAt,validUntil}=item.fields;
+    openEditor(`<form id="card-form" data-id="${id}"><div class="editor-heading"><span class="editor-id">Карточка №${String(id).padStart(3,'0')}</span><h2 id="manage-title">${esc(item.title)}</h2></div>
       <div class="card-editor-layout">
         <div class="editor-preview"><img src="${item.image}" width="${item.width}" height="${item.height}" alt="${esc(item.title)}"></div>
         <div class="editor-fields">
@@ -158,6 +169,8 @@
           <fieldset><legend>Тема</legend><p class="field-hint" id="empty-topic" ${topics.length?'hidden':''}>${id===94?'Подходящей темы в справочнике нет.':'Тема не выбрана.'}</p>${interestPicker(topics,topicTerms)}</fieldset>
           <div class="editor-row">${select('Тип карточки','cardType',cardTypeLabels,cardType,{checkbox:true})}${select('Тип материала','materialType',materialLabels,materialType,{checkbox:true})}</div>
           <div class="editor-row">${select('Актуальность','currency',currencyLabels,currency,{checkbox:true})}${select('Вертикали','vertical',verticalLabels,vertical,{multiple:true,exclusive:'none'})}</div>
+          <div class="editor-row">${dateField('validUntil','Актуальна до',validUntil)}</div>
+          <div class="editor-row">${dateField('createdAt','Дата создания',createdAt)}${dateField('publishedAt','Дата публикации',publishedAt)}</div>
         </div>
       </div>${footer}</form>`);
   }
@@ -166,8 +179,8 @@
     if (!p) return;
     openEditor(`<form id="user-form" data-id="${esc(id)}"><div class="editor-heading"><h2 id="manage-title">${esc(profileNames[id])}</h2></div><div class="user-editor-fields">
       <fieldset><legend>Интересы</legend>${interestPicker(p.interests)}</fieldset>
-      <div class="editor-row">${select('Откуда','origin',cityLabels,p.origin)}${select('Куда','destination',cityLabels,p.destination)}</div>
-      <div class="editor-row">${select('Стадия','stage',userStageLabels,p.stage)}${select('Вертикали','verticals',profileVerticalLabels,p.verticals,{multiple:true,emptyLabel:'Не определены'})}</div>
+      ${select('Стадия путешествия','stage',userStageLabels,p.stage)}
+      ${presaleEditor(p.presales)}
       </div>${footer}</form>`);
   }
 
@@ -241,12 +254,12 @@
         persisted=D.updateCard(Number(form.dataset.id),{
           geography:readGeography(data), tripStatuses:data.getAll('tripStatuses'), topics:data.getAll('interests'),
           cardType:data.get('cardType'), materialType:data.get('materialType'), currency:data.get('currency'), vertical:data.getAll('vertical'),
+          createdAt:data.get('createdAt'), publishedAt:data.get('publishedAt'), validUntil:data.get('validUntil'),
         });
         renderCatalog();
       } else {
         persisted=D.updateProfile(form.dataset.id,{
-          interests:data.getAll('interests'), origin:data.get('origin'), destination:data.get('destination'),
-          stage:data.get('stage'), verticals:data.getAll('verticals'),
+          interests:data.getAll('interests'), stage:data.get('stage'), presales:readPresales(form),
         });
         renderUsers();
       }

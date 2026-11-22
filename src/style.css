@@ -55,7 +55,7 @@
 .select-wrap:after{content:'';width:8px;height:8px;top:12px;right:14px;border-right:2px solid #8991a3;border-bottom:2px solid #8991a3;transform:rotate(45deg);background:transparent}
 .app-offers{display:block;width:100%;height:auto}
 /* Backfill the second column when a full-width card follows one vertical card. */
-.card-grid{grid-auto-flow:row dense}
+.card-grid{grid-auto-flow:row}
 
 /* Content lab. */
 [hidden]{display:none!important}
@@ -358,3 +358,56 @@ select{appearance:none;background-image:url('../assets/uicons/fi-rr-angle-small-
 .custom-select-search input{color:#6f527d}
 .custom-select-search input::placeholder{color:#907b9c}
 @media(prefers-reduced-motion:reduce){.picker-chevron{transition:none}}
+
+/* Presale editors share the same controls in the feed and user settings. */
+#feed-presales{margin-top:20px}
+fieldset.presale-fieldset{border:0;padding:0;margin-inline:0;min-width:0}
+.presale-fieldset>legend{font-size:14px;font-weight:700;color:#594563;padding:0;margin-bottom:9px}
+.presale-entry{display:grid;gap:12px;border:1px solid #e8dff1;border-radius:12px;padding:12px;margin-bottom:9px;background:#faf8fd}
+.presale-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.presale-title{font-size:13px;color:#634682;font-weight:800;overflow-wrap:anywhere}
+.presale-head .icon-button{width:28px;height:28px}
+.presale-geo,.presale-dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.presale-entry label{display:grid;align-content:start;gap:5px;min-width:0;color:#685575;font-size:12px;font-weight:600}
+.presale-dates input{width:100%;min-width:0;border:1px solid #e2daec;border-radius:10px;background:#fff;color:#675873;padding:8px;min-height:40px;font:inherit}
+.presale-entry .custom-select-trigger{min-height:39px;font-size:13px;padding:8px 9px}
+.controls .presale-geo,.controls .presale-dates{grid-template-columns:repeat(2,minmax(0,1fr))}
+.controls .presale-geo>label:last-child,.controls .presale-dates>label:last-child{grid-column:1/-1}
+.profile-presales{display:grid;gap:7px;margin:8px 0 14px}
+.presale-facts{margin:0;gap:9px 12px;padding:10px 12px;border-radius:9px;background:#f8f5fb}
+.editor-id{display:block;margin-bottom:5px;color:#795d92;font-size:12px;font-weight:700}
+
+.feed-card--selected::after{content:'';position:absolute;inset:0;border:2px solid #9f6dff;border-radius:inherit;pointer-events:none}
+#card-dialog{width:min(760px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:1px solid #e5dbf4;border-radius:22px;color:#302240;overscroll-behavior:contain}
+#card-dialog .dialog-close{top:15px;right:15px;width:34px;height:34px;color:#634682;background:#f1eafa;z-index:1}
+.score-layout{display:grid;grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr)}
+.score-preview{display:grid;place-items:center;min-width:0;background:#f5f1fb;padding:25px}
+.score-preview img{display:block;max-width:100%;max-height:440px;object-fit:contain;filter:url(#card-image-outline)}
+.score-copy{padding:26px 24px;min-width:0}
+.score-card-id{color:#785c8e;font-size:12px;font-weight:700;margin:0 34px 6px 0}
+.score-copy h2{margin:0 34px 15px 0;font-size:clamp(18px,3vw,24px);line-height:1.25;letter-spacing:-.035em;overflow-wrap:anywhere}
+.score-positions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.score-positions>div{border:1px solid #ede6f3;border-radius:10px;padding:9px 11px}
+.score-positions>.is-current{border-color:#cfb5e9;background:#faf6ff}
+.score-positions dt{color:#6d5c7a;font-size:11px}
+.score-positions dd{margin:3px 0 0;color:#51356c;font-size:16px;font-weight:800}
+.score-total{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 14px;border-radius:12px;background:#eee3fc;color:#563387;font-weight:800}
+.score-total span{font-size:13px}
+.score-total strong{font-size:29px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.score-breakdown{font-size:13px}
+.score-breakdown h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;margin:15px 0 4px}
+.score-breakdown h3 span{color:#684b85;font-size:12px}
+.score-breakdown ul{padding:0;margin:0;list-style:none}
+.score-breakdown li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #f0ebf5;color:#5d5069}
+.score-breakdown li strong{white-space:nowrap;color:#5f4385;font-variant-numeric:tabular-nums}
+.score-breakdown li strong.is-penalty{color:#a13e56}
+.score-breakdown li small{color:#746680;font-size:11px;font-weight:500}
+@media(max-width:640px){
+  .user-editor-fields .presale-geo,.user-editor-fields .presale-dates{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .user-editor-fields .presale-dates>label:last-child{grid-column:1/-1}
+  #card-dialog{width:calc(100% - 20px);max-height:calc(100dvh - 20px)}
+  .score-layout{grid-template-columns:1fr}
+  .score-preview{padding:12px 54px}
+  .score-preview img{max-height:135px}
+  .score-copy{padding:15px 16px 20px}
+}

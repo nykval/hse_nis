@@ -1,0 +1,107 @@
+(() => {
+  const {cards}=window.feedData;
+  const {ticketVerticals}=window.userSchema;
+  const {geographyPlaces,completeDestination}=window.cardFields;
+  const weights={geography:40,stage:25,topics:20,vertical:15};
+  const adjustments={
+    sameMaterial:{label:'Одинаковый тип материала подряд',value:-5},
+    expired:{label:'Истёк срок актуальности',value:-80},
+    fresh:{label:'Новая карточка',value:10},
+    wide:{label:'Две большие карточки подряд',value:-5},
+  };
+  const day=86400000;
+  const dateFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'});
+  const isLargeCard=item=>item.width>item.height;
+
+  function placeScore(a,b) {
+    if (!a.country || a.country!==b.country) return 0;
+    if (!a.region || a.region!==b.region) return 0.2;
+    return a.city && a.city===b.city ? 1 : 0.5;
+  }
+
+  function geographyScore(places,destinations) {
+    return Math.min(1,places.reduce((sum,place)=>
+      sum+destinations.reduce((best,destination)=>Math.max(best,placeScore(place,destination)),0),0));
+  }
+
+  function topicScore(topics,interests) {
+    const uniqueTopics=new Set(topics);
+    if (!uniqueTopics.size || !interests.size) return 0;
+    const matches=[...uniqueTopics].filter(topic=>interests.has(topic)).length;
+    return (matches/uniqueTopics.size+matches/interests.size)/2;
+  }
+
+  function verticalPair(card,user) {
+    if (card==='none' || user==='none') return 0;
+    if (card===user) return 1;
+    if (!ticketVerticals.includes(card)) return 0;
+    if (user==='all_tickets') return 0.6;
+    if (!ticketVerticals.includes(user)) return 0;
+    return [card,user].includes('train') && [card,user].includes('suburban') ? 0.5 : 0.25;
+  }
+
+  function verticalScore(verticals,presales) {
+    return Math.min(1,verticals.reduce((sum,vertical)=>
+      sum+presales.reduce((total,user)=>total+verticalPair(vertical,user),0),0));
+  }
+
+  function baseScore(item,context) {
+    const f=item.fields;
+    const {today,destinations,interests,verticals,stage}=context;
+    const parts=[
+      {label:'География', max:weights.geography, value:weights.geography*geographyScore(geographyPlaces(f.geography),destinations)},
+      {label:'Стадия путешествия', max:weights.stage, value:!stage || !f.tripStatuses.length || f.tripStatuses.includes('none') || f.tripStatuses.includes(stage) ? weights.stage : 0},
+      {label:'Темы и интересы', max:weights.topics, value:weights.topics*topicScore(f.topics,interests)},
+      {label:'Вертикали', max:weights.vertical, value:weights.vertical*verticalScore(f.vertical,verticals)},
+    ];
+    const modifiers=[];
+    if (f.currency==='expired' || (f.validUntil && f.validUntil<today)) modifiers.push(adjustments.expired);
+    const age=Date.parse(today)-Date.parse(f.publishedAt);
+    if (age>=0 && age<7*day) modifiers.push(adjustments.fresh);
+    const base=parts.reduce((sum,part)=>sum+part.value,0);
+    return {base,parts,modifiers,score:base+modifiers.reduce((sum,part)=>sum+part.value,0)};
+  }
+
+  function neighborAdjustments(item,previous) {
+    if (!previous) return [];
+    const parts=[];
+    if (item.fields.materialType===previous.fields.materialType) parts.push(adjustments.sameMaterial);
+    if (isLargeCard(item) && isLargeCard(previous)) parts.push(adjustments.wide);
+    return parts;
+  }
+
+  function scoreContext(profile,today) {
+    return {
+      today, stage:profile.stage, interests:new Set(profile.interests),
+      destinations:profile.presales.map(entry=>completeDestination(entry.destination)),
+      verticals:profile.presales.flatMap(entry=>entry.verticals),
+    };
+  }
+
+  function rankedCards(profile,today=dateFormat.format(new Date())) {
+    const context=scoreContext(profile,today);
+    const remaining=cards.map(item=>({...item,...baseScore(item,context)}));
+    const ranked=[];
+    while (remaining.length) {
+      const previous=ranked.at(-1);
+      let bestIndex=0;
+      let bestScore=-Infinity;
+      let bestAdjustments=[];
+      // Remaining cards stay in source order, which breaks ties.
+      for (const [index,item] of remaining.entries()) {
+        const neighbors=neighborAdjustments(item,previous);
+        const score=item.score+neighbors.reduce((sum,part)=>sum+part.value,0);
+        if (score>bestScore+1e-9) {
+          bestIndex=index;
+          bestScore=score;
+          bestAdjustments=neighbors;
+        }
+      }
+      const [best]=remaining.splice(bestIndex,1);
+      ranked.push({...best,score:bestScore,modifiers:[...best.modifiers,...bestAdjustments]});
+    }
+    return ranked;
+  }
+
+  window.feedScoring={rankedCards,isLargeCard,weights};
+})();

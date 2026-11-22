@@ -105,8 +105,8 @@
   ];
 
   const hierarchy = {
-    moscow:'city/moscow country/russia', moscow_region:'region/moscow_region country/russia',
-    petersburg:'city/petersburg country/russia', leningrad_region:'region/leningrad_region country/russia',
+    moscow:'city/moscow region/moscow_city country/russia', moscow_region:'region/moscow_region country/russia',
+    petersburg:'city/petersburg region/petersburg_city country/russia', leningrad_region:'region/leningrad_region country/russia',
     vyborg:'city/vyborg region/leningrad_region country/russia',
     tikhvin:'city/tikhvin region/leningrad_region country/russia',
     sochi:'city/sochi region/krasnodar country/russia', krasnodar:'region/krasnodar country/russia',
@@ -127,8 +127,30 @@
     rybinsk:'city/rybinsk region/yaroslavl country/russia',
     yaroslavl_city:'city/yaroslavl region/yaroslavl country/russia',
     sortavala:'city/sortavala region/karelia country/russia',
-    sharm:'city/sharm country/egypt', cappadocia:'region/cappadocia country/turkey',
+    sharm:'city/sharm region/south_sinai country/egypt', cappadocia:'region/cappadocia country/turkey',
+    novosibirsk:'city/novosibirsk region/novosibirsk_region country/russia',
+    ekaterinburg:'city/ekaterinburg region/sverdlovsk_region country/russia',
   };
+  const regionCountries = Object.fromEntries(Object.values(hierarchy).flatMap(path => {
+    const region=path.match(/region\/(\S+)/)?.[1];
+    const country=path.match(/country\/(\S+)/)?.[1];
+    return region && country ? [[region,country]] : [];
+  }));
+  function completeDestination({city='',region='',country=''}) {
+    const path = city==='yaroslavl' ? hierarchy.yaroslavl_city
+      : (city==='krasnodar' ? 'city/krasnodar region/krasnodar country/russia' : hierarchy[city]);
+    region ||= path?.match(/region\/(\S+)/)?.[1] || '';
+    country ||= regionCountries[region] || path?.match(/country\/(\S+)/)?.[1] || '';
+    return {city,region,country};
+  }
+  function geographyPlaces({city,region,country}) {
+    const cities=city.map(value=>completeDestination({city:value}));
+    const regions=region.filter(value=>!cities.some(place=>place.region===value))
+      .map(value=>completeDestination({region:value}));
+    const places=[...cities,...regions];
+    return [...places,...country.filter(value=>!places.some(place=>place.country===value))
+      .map(value=>completeDestination({country:value}))];
+  }
   const places = {3:['sortavala'],8:['rybinsk'],49:['rybinsk'],56:['sharm'],60:['yaroslavl_city'],92:['cappadocia']};
   const verticals = {14:['tours'],18:['hotel'],19:['hotel'],20:['hotel'],24:['hotel'],27:['hotel'],
     36:['hotel'],37:['hotel'],44:['train','hotel'],48:['hotel'],52:['hotel'],59:['hotel'],
@@ -156,9 +178,12 @@
       materialType,
       currency: label.currency.kind==='time_sensitive' ? 'unverified'
         : label.currency.kind==='seasonal' ? 'seasonal' : 'evergreen',
+      createdAt: label.createdAt || '',
+      publishedAt: label.publishedAt || '',
+      validUntil: label.currency.validUntil || '',
       vertical: [...(verticals[label.id] || [label.signal || 'none'])],
     };
   }
 
-  window.cardFields = {fromAnnotation, geographyFromPlaces};
+  window.cardFields = {fromAnnotation, geographyFromPlaces, geographyPlaces, completeDestination};
 })();
