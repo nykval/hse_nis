@@ -7,7 +7,7 @@
     tver:'Тверь', murmansk:'Мурманск', irkutsk:'Иркутск', perm:'Пермь', voronezh:'Воронеж',
     gelendzhik:'Геленджик', krasnodar:'Краснодар', novosibirsk:'Новосибирск', ekaterinburg:'Екатеринбург',
   };
-  const stageLabels = { planning:'Планирование', preparation:'Подготовка', on_trip:'В поездке' };
+  const stageLabels = { planning:'Планирование', preparation:'Подготовка', on_trip:'В поездке', none:'Не определена' };
   const verticalLabels = { flight:'Самолёт', hotel:'Отель', train:'Поезд', suburban:'Электричка', bus:'Автобус', auto:'Авто', tours:'Туры', none:'Не определена' };
   const ticketVerticals = ['flight','train','bus','suburban'];
   const presaleGroups = [

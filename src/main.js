@@ -65,7 +65,8 @@ app.innerHTML = `
         <label class="field-label" for="stage">${icon('calendar')} Стадия путешествия</label><div class="select-wrap"><select id="stage"></select></div>
         <div class="field-label interest-heading" id="interests-label">${icon('heart')} Интересы</div><div id="interests" role="group" aria-labelledby="interests-label"></div>
         <div id="feed-presales"></div>
-        <details class="model-details"><summary>Как работает скоринг</summary><dl><div><dt>География</dt><dd>до ${weights.geography}</dd></div><div><dt>Стадия</dt><dd>до ${weights.stage}</dd></div><div><dt>Темы и интересы</dt><dd>до ${weights.topics}</dd></div><div><dt>Вертикали</dt><dd>до ${weights.vertical}</dd></div></dl><p>Учитываются все пресейлы. Штрафы за повтор типа материала и размер применяются при выборе следующей карточки.</p></details>
+        <p id="feed-ranking-status" class="feed-ranking-status" role="status" hidden>Параметры для персонализации не заданы. Сохранён исходный порядок карточек.</p>
+        <details class="model-details"><summary>Как работает скоринг</summary><dl><div><dt>География</dt><dd>до ${weights.geography}</dd></div><div><dt>Стадия</dt><dd>до ${weights.stage}</dd></div><div><dt>Темы и интересы</dt><dd>до ${weights.topics}</dd></div><div><dt>Вертикали</dt><dd>до ${weights.vertical}</dd></div></dl><p>Учитываются все пресейлы. Одинаковые вертикали учитываются один раз. Штрафы за повтор типа материала и размер применяются при выборе следующей карточки.</p></details>
       </aside>
     </main>
     <main id="view-cards" class="management-view" hidden></main>
@@ -109,6 +110,7 @@ function renderCard(item, kind, index) {
 
 function renderFeeds() {
   ranked = rankedCards(profile);
+  $('#feed-ranking-status').hidden=ranked[0]?.personalizationApplied!==false;
   $('#static-cards').innerHTML = `<div class="card-grid">${cards.map((item, i) => renderCard(item, 'static', i)).join('')}</div>`;
   $('#personalized-cards').innerHTML = `<div class="card-grid">${ranked.map((item, i) => renderCard(item, 'personalized', i)).join('')}</div>`;
 }
@@ -130,7 +132,7 @@ function showCard(button) {
   const id=Number(button.dataset.card);
   const rankIndex=ranked.findIndex(card=>card.id===id);
   if (rankIndex<0) return;
-  const {image,title,score,base,parts,modifiers}=ranked[rankIndex];
+  const {image,title,score,base,parts,modifiers,personalizationApplied}=ranked[rankIndex];
   const staticPosition=cards.findIndex(card=>card.id===id)+1;
   const staticActive=button.dataset.kind==='static';
   const row=part=>`<li><span>${escapeHtml(part.label)}</span><strong class="${part.value<0?'is-penalty':''}">${part.max ? `${points(part.value)} <small>/ ${part.max}</small>` : signedPoints(part.value)}</strong></li>`;
@@ -143,12 +145,14 @@ function showCard(button) {
         <div class="${staticActive?'is-current':''}"><dt>Без персонализации</dt><dd>№${staticPosition}</dd></div>
         <div class="${staticActive?'':'is-current'}"><dt>Для пользователя</dt><dd>№${rankIndex+1}</dd></div>
       </dl>
+      ${personalizationApplied===false ? '<p>Параметры для персонализации не заданы. Сохранён исходный порядок; скоринг и корректировки не применялись.</p>' : `
       <div class="score-total"><span>Скор в персонализированной ленте</span><strong>${points(score)}</strong></div>
       <section class="score-breakdown" aria-label="Детали расчёта">
         <h3>Базовый скор <span>${points(base)} / 100</span></h3>
         <ul>${parts.map(row).join('')}</ul>
         ${modifiers.length ? `<h3>Бонусы и штрафы</h3><ul>${modifiers.map(row).join('')}</ul>` : ''}
       </section>
+      `}
     </div>
   </div>`;
   button.classList.add('feed-card--selected');

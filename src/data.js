@@ -2,7 +2,7 @@
   const {stageLabels:userStageLabels,verticalLabels,presaleVerticalLabels,interestLabels:userInterestLabels} = window.userSchema;
   const {fields, geographyLabels, tripStatusLabels, interestLabels, cardTypeLabels, materialLabels, currencyLabels} = window.cardSchema;
   const profileNames = window.profileNames;
-  const storageKeys = {cards:'tutu-lab:cards:v3', previousCards:'tutu-lab:cards:v2', legacyCards:'tutu-lab:cards:v1', profiles:'tutu-lab:profiles:v4', previousProfiles:'tutu-lab:profiles:v3', legacyProfiles:'tutu-lab:profiles:v2'};
+  const storageKeys = {cards:'tutu-lab:cards:v3', previousCards:'tutu-lab:cards:v2', legacyCards:'tutu-lab:cards:v1', profiles:'tutu-lab:profiles:v5'};
   const storageWarnings = [];
   function readSaved(key) {
     try { const text = localStorage.getItem(key); return text ? JSON.parse(text) : {}; }
@@ -18,8 +18,6 @@
   const previousCards = readSaved(storageKeys.previousCards);
   const legacyCards = readSaved(storageKeys.legacyCards);
   const savedProfiles = readSaved(storageKeys.profiles);
-  const previousProfiles = readSaved(storageKeys.previousProfiles);
-  const legacyProfiles = readSaved(storageKeys.legacyProfiles);
   const baseProfiles = structuredClone(window.syntheticProfiles);
   const editedCards = {};
 
@@ -103,16 +101,7 @@
     return '';
   }
   const profiles = baseProfiles.map(p => {
-    const old=previousProfiles?.[p.id] || legacyProfiles?.[p.id];
-    const verticals=old?.verticals || (old?.vertical && old.vertical!=='none' ? [old.vertical] : []);
-    const migrated=old && {
-      id:p.id, stage:old.stage, interests:old.interests,
-      presales:old.destination!=='none' || verticals.length ? [{
-        destination:window.cardFields.completeDestination({city:old.destination==='none' ? '' : old.destination}),
-        verticals, tripStart:'', tripEnd:'', searchedAt:'',
-      }] : [],
-    };
-    const candidate=savedProfiles?.[p.id] || migrated;
+    const candidate=savedProfiles?.[p.id];
     return candidate && !validateProfile(candidate) ? structuredClone(candidate) : p;
   });
   function updateCard(id, changes) {

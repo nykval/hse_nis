@@ -1,6 +1,6 @@
 (() => {
   const {cards}=window.feedData;
-  const {ticketVerticals}=window.userSchema;
+  const {ticketVerticals,stageLabels,interestLabels,presaleVerticalLabels}=window.userSchema;
   const {geographyPlaces,completeDestination}=window.cardFields;
   const weights={geography:40,stage:25,topics:20,vertical:15};
   const adjustments={
@@ -41,7 +41,7 @@
   }
 
   function verticalScore(verticals,presales) {
-    return Math.min(1,verticals.reduce((sum,vertical)=>
+    return Math.min(1,[...new Set(verticals)].reduce((sum,vertical)=>
       sum+presales.reduce((total,user)=>total+verticalPair(vertical,user),0),0));
   }
 
@@ -49,7 +49,7 @@
     const f=item.fields;
     const {today,destinations,interests,verticals,stage}=context;
     const parts=[
-      {label:'География', max:weights.geography, value:weights.geography*geographyScore(geographyPlaces(f.geography),destinations)},
+      {label:'География', max:weights.geography, value:item.geographyRole==='origin' ? 0 : weights.geography*geographyScore(geographyPlaces(f.geography),destinations)},
       {label:'Стадия путешествия', max:weights.stage, value:!stage || !f.tripStatuses.length || f.tripStatuses.includes('none') || f.tripStatuses.includes(stage) ? weights.stage : 0},
       {label:'Темы и интересы', max:weights.topics, value:weights.topics*topicScore(f.topics,interests)},
       {label:'Вертикали', max:weights.vertical, value:weights.vertical*verticalScore(f.vertical,verticals)},
@@ -71,15 +71,28 @@
   }
 
   function scoreContext(profile,today) {
+    const presales=Array.isArray(profile?.presales) ? profile.presales : [];
+    const uniqueValues=(values,labels)=>[...new Set((Array.isArray(values) ? values : [])
+      .filter(value=>Object.hasOwn(labels,value)))];
+    const stage=profile?.stage!=='none' && Object.hasOwn(stageLabels,profile?.stage) ? profile.stage : '';
+    const interests=new Set(uniqueValues(profile?.interests,interestLabels));
+    const destinations=presales.filter(Boolean)
+      .map(entry=>completeDestination(entry.destination || {}))
+      .filter(place=>place.city || place.region || place.country);
+    // Repeated searches for the same service are one preference, not extra weight.
+    const verticals=uniqueValues(presales.flatMap(entry=>entry?.verticals || []),presaleVerticalLabels);
     return {
-      today, stage:profile.stage, interests:new Set(profile.interests),
-      destinations:profile.presales.map(entry=>completeDestination(entry.destination)),
-      verticals:profile.presales.flatMap(entry=>entry.verticals),
+      today,stage,interests,destinations,verticals,
+      hasSignals:Boolean(stage || interests.size || destinations.length || verticals.length),
     };
   }
 
   function rankedCards(profile,today=dateFormat.format(new Date())) {
     const context=scoreContext(profile,today);
+    // Without user context, editorial modifiers must not reorder the source feed.
+    if (!context.hasSignals) return cards.map(item=>({
+      ...item,base:0,parts:[],modifiers:[],score:0,personalizationApplied:false,
+    }));
     const remaining=cards.map(item=>({...item,...baseScore(item,context)}));
     const ranked=[];
     while (remaining.length) {
@@ -98,7 +111,7 @@
         }
       }
       const [best]=remaining.splice(bestIndex,1);
-      ranked.push({...best,score:bestScore,modifiers:[...best.modifiers,...bestAdjustments]});
+      ranked.push({...best,score:bestScore,modifiers:[...best.modifiers,...bestAdjustments],personalizationApplied:true});
     }
     return ranked;
   }

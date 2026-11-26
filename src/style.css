@@ -361,6 +361,7 @@ select{appearance:none;background-image:url('../assets/uicons/fi-rr-angle-small-
 
 /* Presale editors share the same controls in the feed and user settings. */
 #feed-presales{margin-top:20px}
+.feed-ranking-status{font-size:12px;line-height:1.6;color:#82748d;margin:16px 0 0}
 fieldset.presale-fieldset{border:0;padding:0;margin-inline:0;min-width:0}
 .presale-fieldset>legend{font-size:14px;font-weight:700;color:#594563;padding:0;margin-bottom:9px}
 .presale-entry{display:grid;gap:12px;border:1px solid #e8dff1;border-radius:12px;padding:12px;margin-bottom:9px;background:#faf8fd}
