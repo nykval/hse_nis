@@ -2,13 +2,14 @@
   const {cards}=window.feedData;
   const {ticketVerticals,stageLabels,interestLabels,presaleVerticalLabels}=window.userSchema;
   const {geographyPlaces,completeDestination}=window.cardFields;
-  const weights={geography:40,stage:25,topics:20,vertical:15};
+  const weights={geography:50,stage:30,topics:15,vertical:5};
   const adjustments={
     sameMaterial:{label:'Одинаковый тип материала подряд',value:-5},
     expired:{label:'Истёк срок актуальности',value:-80},
     fresh:{label:'Новая карточка',value:10},
     wide:{label:'Две большие карточки подряд',value:-5},
   };
+  const freshnessDays=7;
   const day=86400000;
   const dateFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'});
   const isLargeCard=item=>item.width>item.height;
@@ -45,28 +46,33 @@
       sum+presales.reduce((total,user)=>total+verticalPair(vertical,user),0),0));
   }
 
+  function effectiveCurrency(fields,today=dateFormat.format(new Date())) {
+    return fields.validUntil && fields.validUntil<today ? 'expired' : fields.currency;
+  }
+
   function baseScore(item,context) {
     const f=item.fields;
     const {today,destinations,interests,verticals,stage}=context;
     const parts=[
       {label:'География', max:weights.geography, value:item.geographyRole==='origin' ? 0 : weights.geography*geographyScore(geographyPlaces(f.geography),destinations)},
-      {label:'Стадия путешествия', max:weights.stage, value:!stage || !f.tripStatuses.length || f.tripStatuses.includes('none') || f.tripStatuses.includes(stage) ? weights.stage : 0},
+      {label:'Стадия путешествия', max:weights.stage, value:!stage || f.tripStatuses.includes(stage) ? weights.stage : 0},
       {label:'Темы и интересы', max:weights.topics, value:weights.topics*topicScore(f.topics,interests)},
       {label:'Вертикали', max:weights.vertical, value:weights.vertical*verticalScore(f.vertical,verticals)},
     ];
     const modifiers=[];
-    if (f.currency==='expired' || (f.validUntil && f.validUntil<today)) modifiers.push(adjustments.expired);
+    const expired=effectiveCurrency(f,today)==='expired';
+    if (expired) modifiers.push(adjustments.expired);
     const age=Date.parse(today)-Date.parse(f.publishedAt);
-    if (age>=0 && age<7*day) modifiers.push(adjustments.fresh);
+    if (!expired && age>=0 && age<freshnessDays*day) modifiers.push(adjustments.fresh);
     const base=parts.reduce((sum,part)=>sum+part.value,0);
     return {base,parts,modifiers,score:base+modifiers.reduce((sum,part)=>sum+part.value,0)};
   }
 
-  function neighborAdjustments(item,previous) {
+  function neighborAdjustments(item,previous,fullWidth) {
     if (!previous) return [];
     const parts=[];
     if (item.fields.materialType===previous.fields.materialType) parts.push(adjustments.sameMaterial);
-    if (isLargeCard(item) && isLargeCard(previous)) parts.push(adjustments.wide);
+    if (fullWidth && previous.fullWidth) parts.push(adjustments.wide);
     return parts;
   }
 
@@ -87,14 +93,26 @@
     };
   }
 
+  function sourceLayout(items) {
+    let needsPartner=false;
+    return items.map((item,index)=>{
+      const next=items[index+1];
+      const fullWidth=isLargeCard(item) || (!needsPartner && (!next || isLargeCard(next)));
+      needsPartner=!fullWidth && !needsPartner;
+      return {...item,fullWidth};
+    });
+  }
+
   function rankedCards(profile,today=dateFormat.format(new Date())) {
     const context=scoreContext(profile,today);
     // Without user context, editorial modifiers must not reorder the source feed.
-    if (!context.hasSignals) return cards.map(item=>({
+    if (!context.hasSignals) return sourceLayout(cards).map(item=>({
       ...item,base:0,parts:[],modifiers:[],score:0,personalizationApplied:false,
     }));
     const remaining=cards.map(item=>({...item,...baseScore(item,context)}));
     const ranked=[];
+    let verticalsLeft=cards.filter(item=>!isLargeCard(item)).length;
+    let needsPartner=false;
     while (remaining.length) {
       const previous=ranked.at(-1);
       let bestIndex=0;
@@ -102,7 +120,10 @@
       let bestAdjustments=[];
       // Remaining cards stay in source order, which breaks ties.
       for (const [index,item] of remaining.entries()) {
-        const neighbors=neighborAdjustments(item,previous);
+        const wide=isLargeCard(item);
+        if (needsPartner && wide) continue;
+        const fullWidth=wide || (!needsPartner && verticalsLeft===1);
+        const neighbors=neighborAdjustments(item,previous,fullWidth);
         const score=item.score+neighbors.reduce((sum,part)=>sum+part.value,0);
         if (score>bestScore+1e-9) {
           bestIndex=index;
@@ -111,10 +132,15 @@
         }
       }
       const [best]=remaining.splice(bestIndex,1);
-      ranked.push({...best,score:bestScore,modifiers:[...best.modifiers,...bestAdjustments],personalizationApplied:true});
+      const wide=isLargeCard(best);
+      const fullWidth=wide || (!needsPartner && verticalsLeft===1);
+      ranked.push({...best,score:bestScore,modifiers:[...best.modifiers,...bestAdjustments],
+        personalizationApplied:true,fullWidth,completesRow:needsPartner});
+      if (!wide) verticalsLeft--;
+      needsPartner=!fullWidth && !needsPartner;
     }
     return ranked;
   }
 
-  window.feedScoring={rankedCards,isLargeCard,weights};
+  window.feedScoring={rankedCards,sourceLayout,isLargeCard,effectiveCurrency,weights,adjustments,freshnessDays};
 })();

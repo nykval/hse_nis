@@ -67,6 +67,7 @@
     <dialog id="manage-dialog" class="manage-dialog" aria-labelledby="manage-title"><button type="button" class="dialog-close" id="manage-close" aria-label="Закрыть редактор">${icon('cross-small')}</button><div id="manage-body"></div></dialog>`);
 
   function matchesField(card,key,value) {
+    if (key==='currency') return window.feedScoring.effectiveCurrency(card)===value;
     if (key==='geography') {
       if (value==='unspecified') return !Object.values(card.geography).some(values=>values.length);
       const [level,place]=value.split('/');
@@ -169,7 +170,7 @@
           <fieldset><legend>Тема</legend><p class="field-hint" id="empty-topic" ${topics.length?'hidden':''}>${id===94?'Подходящей темы в справочнике нет.':'Тема не выбрана.'}</p>${interestPicker(topics,topicTerms)}</fieldset>
           <div class="editor-row">${select('Тип карточки','cardType',cardTypeLabels,cardType,{checkbox:true})}${select('Тип материала','materialType',materialLabels,materialType,{checkbox:true})}</div>
           <div class="editor-row">${select('Актуальность','currency',currencyLabels,currency,{checkbox:true})}${select('Вертикали','vertical',verticalLabels,vertical,{multiple:true,exclusive:'none'})}</div>
-          <div class="editor-row">${dateField('validUntil','Актуальна до',validUntil)}</div>
+          <div class="editor-row">${dateField('validUntil','Актуальна до',validUntil)}${currency!=='expired' && window.feedScoring.effectiveCurrency(item.fields)==='expired' ? '<p>Срок актуальности истёк по указанной дате.</p>' : ''}</div>
           <div class="editor-row">${dateField('createdAt','Дата создания',createdAt)}${dateField('publishedAt','Дата публикации',publishedAt)}</div>
         </div>
       </div>${footer}</form>`);

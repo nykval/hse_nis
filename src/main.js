@@ -1,6 +1,6 @@
 (() => {
 const { cards, profiles, profileNames, userStageLabels } = window.feedData;
-const { rankedCards, isLargeCard, weights } = window.feedScoring;
+const { rankedCards, sourceLayout, isLargeCard, weights, adjustments, freshnessDays } = window.feedScoring;
 const { interestPicker, bindInterestPicker, presaleEditor, bindPresales } = window.profileUI;
 const {icon,enhanceSelects} = window.appUI;
 
@@ -66,7 +66,12 @@ app.innerHTML = `
         <div class="field-label interest-heading" id="interests-label">${icon('heart')} Интересы</div><div id="interests" role="group" aria-labelledby="interests-label"></div>
         <div id="feed-presales"></div>
         <p id="feed-ranking-status" class="feed-ranking-status" role="status" hidden>Параметры для персонализации не заданы. Сохранён исходный порядок карточек.</p>
-        <details class="model-details"><summary>Как работает скоринг</summary><dl><div><dt>География</dt><dd>до ${weights.geography}</dd></div><div><dt>Стадия</dt><dd>до ${weights.stage}</dd></div><div><dt>Темы и интересы</dt><dd>до ${weights.topics}</dd></div><div><dt>Вертикали</dt><dd>до ${weights.vertical}</dd></div></dl><p>Учитываются все пресейлы. Одинаковые вертикали учитываются один раз. Штрафы за повтор типа материала и размер применяются при выборе следующей карточки.</p></details>
+        <details class="model-details"><summary>Как работает скоринг</summary><dl><div><dt>География</dt><dd>до ${weights.geography}</dd></div><div><dt>Стадия</dt><dd>до ${weights.stage}</dd></div><div><dt>Темы и интересы</dt><dd>до ${weights.topics}</dd></div><div><dt>Вертикали</dt><dd>до ${weights.vertical}</dd></div></dl><dl>
+          <div><dt>Публикация менее ${freshnessDays} дней назад, срок актуальности не истёк</dt><dd>+${adjustments.fresh.value}</dd></div>
+          <div><dt>${adjustments.expired.label}</dt><dd>−${-adjustments.expired.value}</dd></div>
+          <div><dt>${adjustments.sameMaterial.label}</dt><dd>−${-adjustments.sameMaterial.value}</dd></div>
+          <div><dt>Две полноширинные карточки подряд</dt><dd>−${-adjustments.wide.value}</dd></div>
+        </dl><p>На каждом шаге выбирается допустимая карточка с наибольшим скором. После первой вертикальной карточки допустимы только вертикальные. При равенстве побеждает карточка с более ранней исходной позицией.</p></details>
       </aside>
     </main>
     <main id="view-cards" class="management-view" hidden></main>
@@ -105,13 +110,13 @@ function markCustomProfile() {
 }
 
 function renderCard(item, kind, index) {
-  return `<button class="feed-card${isLargeCard(item) ? ' feed-card--wide' : ''}" data-card="${item.id}" data-kind="${kind}" aria-label="${escapeHtml(item.title)}. Открыть объяснение позиции"><img src="${item.image}" alt="${escapeHtml(item.title)}" loading="${index < 6 ? 'eager' : 'lazy'}" /></button>`;
+  return `<button class="feed-card${item.fullWidth ? ' feed-card--wide' : ''}${item.fullWidth && !isLargeCard(item) ? ' feed-card--adapted' : ''}" data-card="${item.id}" data-kind="${kind}" aria-label="${escapeHtml(item.title)}. Открыть объяснение позиции"><img src="${item.image}" alt="${escapeHtml(item.title)}" loading="${index < 6 ? 'eager' : 'lazy'}" /></button>`;
 }
 
 function renderFeeds() {
   ranked = rankedCards(profile);
   $('#feed-ranking-status').hidden=ranked[0]?.personalizationApplied!==false;
-  $('#static-cards').innerHTML = `<div class="card-grid">${cards.map((item, i) => renderCard(item, 'static', i)).join('')}</div>`;
+  $('#static-cards').innerHTML = `<div class="card-grid">${sourceLayout(cards).map((item, i) => renderCard(item, 'static', i)).join('')}</div>`;
   $('#personalized-cards').innerHTML = `<div class="card-grid">${ranked.map((item, i) => renderCard(item, 'personalized', i)).join('')}</div>`;
 }
 
@@ -132,7 +137,8 @@ function showCard(button) {
   const id=Number(button.dataset.card);
   const rankIndex=ranked.findIndex(card=>card.id===id);
   if (rankIndex<0) return;
-  const {image,title,score,base,parts,modifiers,personalizationApplied}=ranked[rankIndex];
+  const {image,title,score,base,parts,modifiers,personalizationApplied,completesRow,fullWidth}=ranked[rankIndex];
+  const adapted=fullWidth && !isLargeCard(ranked[rankIndex]);
   const staticPosition=cards.findIndex(card=>card.id===id)+1;
   const staticActive=button.dataset.kind==='static';
   const row=part=>`<li><span>${escapeHtml(part.label)}</span><strong class="${part.value<0?'is-penalty':''}">${part.max ? `${points(part.value)} <small>/ ${part.max}</small>` : signedPoints(part.value)}</strong></li>`;
@@ -147,6 +153,8 @@ function showCard(button) {
       </dl>
       ${personalizationApplied===false ? '<p>Параметры для персонализации не заданы. Сохранён исходный порядок; скоринг и корректировки не применялись.</p>' : `
       <div class="score-total"><span>Скор в персонализированной ленте</span><strong>${points(score)}</strong></div>
+      ${completesRow ? '<p>Эта карточка заполняет второе место в ряду. Здесь доступны только вертикальные карточки.</p>' : ''}
+      ${adapted ? '<p>Эта вертикальная карточка осталась без пары и занимает весь ряд. При расчёте штрафа за соседство она считается полноширинной.</p>' : ''}
       <section class="score-breakdown" aria-label="Детали расчёта">
         <h3>Базовый скор <span>${points(base)} / 100</span></h3>
         <ul>${parts.map(row).join('')}</ul>

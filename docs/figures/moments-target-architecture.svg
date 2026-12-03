@@ -1,0 +1,116 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 736 1000" width="170mm" height="230.98mm" role="img" aria-labelledby="diagram-title diagram-description">
+  <title id="diagram-title">Целевая архитектура ленты «Моменты»</title>
+  <desc id="diagram-description">Сборщик Туту объединяет публикации BDUI, Streamerce и Kassir. Предлагаются расширение каталога, модуль контекста для личных поисков, заказов и интересов и ранжирование внутри core. Gateway передаёт ряды в мобильное приложение, UserWay и Metabase измеряют показы и открытия.</desc>
+  <rect x="0" y="0" width="736" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.1" />
+  <text x="20" y="40" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="29" fill="#172F49" text-anchor="start">Целевая архитектура ленты «Моменты»</text>
+  <rect x="21" y="59" width="16" height="13" rx="2" fill="#F3F6F9" stroke="#91A4B3" stroke-width="1.1" />
+  <text x="46" y="71" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.2" fill="#394E61" text-anchor="start">Уже есть в Туту</text>
+  <rect x="170" y="59" width="16" height="13" rx="5" fill="#E7F5EF" stroke="#006456" stroke-width="1.15" />
+  <rect x="170.8" y="60" width="3" height="11" rx="1" fill="#006456" stroke="none" stroke-width="1.1" />
+  <text x="196" y="71" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.2" fill="#006456" text-anchor="start">Добавляет команда ВШЭ</text>
+  <polyline points="413,66 442,66" fill="none" stroke="#006456" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="5 4" />
+  <polygon points="446,66 438.7,62.2 438.7,69.8" fill="#006456" />
+  <text x="455" y="71" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.2" fill="#006456" text-anchor="start">Предлагаемый обмен данными</text>
+  <text x="20" y="109" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" fill="#172F49" text-anchor="start">Источники карточек</text>
+  <rect x="20" y="120" width="342" height="150" rx="6" fill="#F3F6F9" stroke="#91A4B3" stroke-width="1.1" />
+  <text x="33" y="143" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="15.7" fill="#172F49" text-anchor="start">BDUI · редакция</text>
+  <text x="33" y="162" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.5" fill="#394E61" text-anchor="start">Карточки, изображения, ссылки</text>
+  <polyline points="33,171 349,171" fill="none" stroke="#D5DEE5" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="none" />
+  <text x="33" y="191" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="15.7" fill="#172F49" text-anchor="start">Streamerce</text>
+  <text x="33" y="210" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.5" fill="#394E61" text-anchor="start">Короткие видео и геометки</text>
+  <polyline points="33,219 349,219" fill="none" stroke="#D5DEE5" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="none" />
+  <text x="33" y="239" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="15.7" fill="#172F49" text-anchor="start">Kassir</text>
+  <text x="33" y="258" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.5" fill="#394E61" text-anchor="start">События, города и даты проведения</text>
+  <text x="374" y="109" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" fill="#172F49" text-anchor="start">Источники данных о пользователе</text>
+  <rect x="374" y="120" width="342" height="150" rx="6" fill="#F3F6F9" stroke="#91A4B3" stroke-width="1.1" />
+  <text x="387" y="143" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="15.7" fill="#172F49" text-anchor="start">user-search/history</text>
+  <text x="387" y="162" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.5" fill="#394E61" text-anchor="start">Маршрут, вертикаль, даты поиска и поездки</text>
+  <polyline points="387,171 703,171" fill="none" stroke="#D5DEE5" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="none" />
+  <text x="387" y="191" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="15.7" fill="#172F49" text-anchor="start">Order-Core через Order Connector</text>
+  <text x="387" y="210" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.5" fill="#394E61" text-anchor="start">Направление, даты поездки и статус заказа</text>
+  <polyline points="387,219 703,219" fill="none" stroke="#D5DEE5" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="none" />
+  <text x="387" y="239" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="15.7" fill="#172F49" text-anchor="start">Личный кабинет → CDP</text>
+  <text x="387" y="258" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.5" fill="#394E61" text-anchor="start">Теги интересов из опроса о путешествиях</text>
+  <polyline points="87,270 87,346" fill="none" stroke="#304E69" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="none" />
+  <polygon points="87,350 90.8,342.7 83.2,342.7" fill="#304E69" />
+  <polyline points="647,270 647,346" fill="none" stroke="#006456" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="5 4" />
+  <polygon points="647,350 650.8,342.7 643.2,342.7" fill="#006456" />
+  <rect x="222" y="281" width="292" height="53" rx="6" fill="#F3F6F9" stroke="#91A4B3" stroke-width="1.1" />
+  <text x="368" y="304" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="16.2" fill="#172F49" text-anchor="middle">Единая география</text>
+  <text x="368" y="323" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.6" fill="#394E61" text-anchor="middle">ID города, региона и страны</text>
+  <polyline points="222,308 161,308 161,346" fill="none" stroke="#304E69" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="none" />
+  <polygon points="161,350 164.8,342.7 157.2,342.7" fill="#304E69" />
+  <polyline points="514,308 574,308 574,346" fill="none" stroke="#006456" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="5 4" />
+  <polygon points="574,350 577.8,342.7 570.2,342.7" fill="#006456" />
+  <rect x="20" y="350" width="342" height="125" rx="6" fill="#F3F6F9" stroke="#91A4B3" stroke-width="1.1" />
+  <text x="34" y="375" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" fill="#172F49" text-anchor="start">travel-feed/content-fetcher</text>
+  <text x="34" y="396" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="15" fill="#394E61" text-anchor="start">Собирает единый каталог карточек.</text>
+  <rect x="29" y="408" width="324" height="56" rx="5" fill="#E7F5EF" stroke="#006456" stroke-width="1.15" />
+  <rect x="29.8" y="409" width="3" height="54" rx="1" fill="#006456" stroke="none" stroke-width="1.1" />
+  <text x="42" y="430" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="15.5" fill="#006456" text-anchor="start">Разметка и редакционный порядок</text>
+  <text x="42" y="451" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.2" fill="#006456" text-anchor="start">Темы, стадии, вертикали, география, сроки.</text>
+  <rect x="374" y="350" width="342" height="125" rx="5" fill="#E7F5EF" stroke="#006456" stroke-width="1.15" />
+  <rect x="374.8" y="351" width="3" height="123" rx="1" fill="#006456" stroke="none" stroke-width="1.1" />
+  <text x="389" y="375" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" fill="#006456" text-anchor="start">Модуль контекста поездки</text>
+  <text x="389" y="399" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.7" fill="#006456" text-anchor="start">Определяет стадию по заказам и поискам.</text>
+  <text x="389" y="426" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="15" fill="#006456" text-anchor="start">Объединяет интересы, направления</text>
+  <text x="389" y="446" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="15" fill="#006456" text-anchor="start">и вертикали до запроса ленты.</text>
+  <polyline points="311,475 311,539" fill="none" stroke="#006456" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="5 4" />
+  <polygon points="311,543 314.8,535.7 307.2,535.7" fill="#006456" />
+  <text x="297" y="503" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.4" fill="#006456" text-anchor="end">ID, признаки, формат карточек,</text>
+  <text x="297" y="524" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.4" fill="#006456" text-anchor="end">исходные позиции и версия каталога</text>
+  <polyline points="402,475 402,539" fill="none" stroke="#006456" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="5 4" />
+  <polygon points="402,543 405.8,535.7 398.2,535.7" fill="#006456" />
+  <text x="415" y="503" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.4" fill="#006456" text-anchor="start">Стадия поездки, интересы,</text>
+  <text x="415" y="524" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.4" fill="#006456" text-anchor="start">направления и вертикали поисков</text>
+  <rect x="20" y="565" width="154" height="75" rx="6" fill="#F3F6F9" stroke="#91A4B3" stroke-width="1.1" />
+  <text x="32" y="588" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="17" fill="#172F49" text-anchor="start">DMP</text>
+  <text x="32" y="609" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.3" fill="#394E61" text-anchor="start">Сегмент сессии по</text>
+  <text x="32" y="628" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.3" fill="#394E61" text-anchor="start">домашнему городу</text>
+  <polyline points="174,599 197,599" fill="none" stroke="#304E69" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="none" />
+  <polygon points="201,599 193.7,595.2 193.7,602.8" fill="#304E69" />
+  <rect x="201" y="543" width="515" height="128" rx="6" fill="#F3F6F9" stroke="#91A4B3" stroke-width="1.1" />
+  <text x="215" y="569" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" fill="#172F49" text-anchor="start">travel-feed/core</text>
+  <text x="366" y="569" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14" fill="#394E61" text-anchor="start">Выбор варианта и сборка рядов</text>
+  <rect x="211" y="582" width="495" height="79" rx="5" fill="#E7F5EF" stroke="#006456" stroke-width="1.15" />
+  <rect x="211.8" y="583" width="3" height="77" rx="1" fill="#006456" stroke="none" stroke-width="1.1" />
+  <text x="224" y="604" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="16.5" fill="#006456" text-anchor="start">Ранжирование ВШЭ</text>
+  <text x="224" y="625" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="15" fill="#006456" text-anchor="start">География × 50, стадия × 30, темы × 15, вертикали × 5.</text>
+  <text x="224" y="646" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.9" fill="#006456" text-anchor="start">При отсутствии сигналов — точный редакционный порядок.</text>
+  <polyline points="225,742 225,675" fill="none" stroke="#304E69" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="none" />
+  <polygon points="225,671 221.2,678.3 228.8,678.3" fill="#304E69" />
+  <text x="213" y="703" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14.4" fill="#304E69" text-anchor="end">Запрос GetFeed</text>
+  <text x="213" y="723" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.3" fill="#394E61" text-anchor="end">session_id, limit</text>
+  <polyline points="272,671 272,738" fill="none" stroke="#304E69" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="none" />
+  <polygon points="272,742 275.8,734.7 268.2,734.7" fill="#304E69" />
+  <text x="286" y="703" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14.4" fill="#304E69" text-anchor="start">Ответ GetFeed</text>
+  <text x="286" y="723" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.3" fill="#394E61" text-anchor="start">containers[].cards[]</text>
+  <rect x="20" y="742" width="276" height="81" rx="6" fill="#F3F6F9" stroke="#91A4B3" stroke-width="1.1" />
+  <text x="33" y="767" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="17" fill="#172F49" text-anchor="start">Travel Feed Gateway</text>
+  <text x="33" y="790" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.7" fill="#394E61" text-anchor="start">gRPC-интерфейс ленты</text>
+  <rect x="482" y="742" width="234" height="81" rx="6" fill="#F3F6F9" stroke="#91A4B3" stroke-width="1.1" />
+  <text x="495" y="767" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="17" fill="#172F49" text-anchor="start">Экран «Моменты»</text>
+  <text x="495" y="790" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.7" fill="#394E61" text-anchor="start">BDUI и мобильный клиент</text>
+  <polyline points="482,762 300,762" fill="none" stroke="#304E69" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="none" />
+  <polygon points="296,762 303.3,765.8 303.3,758.2" fill="#304E69" />
+  <text x="389" y="753" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="13.7" fill="#394E61" text-anchor="middle">Запрос ленты</text>
+  <polyline points="296,794 478,794" fill="none" stroke="#304E69" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="none" />
+  <polygon points="482,794 474.7,790.2 474.7,797.8" fill="#304E69" />
+  <text x="389" y="785" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="13.7" fill="#394E61" text-anchor="middle">Ряды карточек</text>
+  <text x="389" y="815" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="13" fill="#394E61" text-anchor="middle">UUID, размер, действие</text>
+  <polyline points="565,823 565,887" fill="none" stroke="#304E69" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="none" />
+  <polygon points="565,891 568.8,883.7 561.2,883.7" fill="#304E69" />
+  <text x="551" y="851" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14.3" fill="#304E69" text-anchor="end">Показ или открытие карточки</text>
+  <text x="551" y="873" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14" fill="#006456" text-anchor="end">Для пилота — позиция, версия правил и вариант выдачи</text>
+  <rect x="482" y="891" width="234" height="66" rx="6" fill="#F3F6F9" stroke="#91A4B3" stroke-width="1.1" />
+  <text x="495" y="916" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="17" fill="#172F49" text-anchor="start">UserWay</text>
+  <text x="495" y="939" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.7" fill="#394E61" text-anchor="start">События приложения</text>
+  <rect x="20" y="891" width="276" height="66" rx="6" fill="#F3F6F9" stroke="#91A4B3" stroke-width="1.1" />
+  <text x="33" y="916" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="17" fill="#172F49" text-anchor="start">Metabase</text>
+  <text x="33" y="939" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14.7" fill="#394E61" text-anchor="start">Открытия и глубина просмотра</text>
+  <polyline points="482,925 300,925" fill="none" stroke="#304E69" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="none" />
+  <polygon points="296,925 303.3,928.8 303.3,921.2" fill="#304E69" />
+  <text x="389" y="916" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="13.7" fill="#394E61" text-anchor="middle">Агрегаты событий</text>
+  <text x="20" y="983" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="14" fill="#394E61" text-anchor="start">До пилота проверить связь сессии с профилем, охват истории поисков и доступ к активным заказам.</text>
+</svg>

@@ -1,0 +1,94 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg" width="1040" height="1064" viewBox="0 0 1040 1064" role="img">
+  <title id="title">Как формируется скор карточки в ленте Туту</title>
+  <desc id="desc">Схема читается снизу вверх. При наличии пользовательских сигналов четыре фактора дают базовый скор, далее применяются поправки на актуальность и соседство. Без сигналов сохраняется исходный порядок.</desc>
+  <rect x="0" y="0" width="1040" height="1064" rx="0" ry="0" fill="#FFFFFF" stroke="none" stroke-width="1.65" />
+  <text x="520.0" y="57" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="700" text-anchor="middle" fill="#20252D">Как формируется скор карточки в ленте Туту</text>
+  <rect x="64" y="272" width="406" height="522" rx="16" ry="16" fill="#FCFDFE" stroke="#33404A" stroke-width="1.45" />
+  <rect x="534" y="206" width="433" height="588" rx="16" ry="16" fill="#FCFDFE" stroke="#33404A" stroke-width="1.45" />
+  <text x="86" y="302" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#20252D">Оценка каждой карточки</text>
+  <text x="555" y="237" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#20252D">Выбор следующей карточки</text>
+  <polyline points="328,861 30,861 30,148 83,148" fill="none" stroke="#33404A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+  <polygon points="83,148 74.0,151.6 74.0,144.4" fill="#33404A" />
+  <polyline points="410,829 410,810 267,810 267,769" fill="none" stroke="#33404A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="267,769 270.6,778.0 263.4,778.0" fill="#33404A" />
+  <text x="390" y="808" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="end" fill="#20252D">Да</text>
+  <text x="309" y="852" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="end" fill="#20252D">Нет</text>
+  <polyline points="281,954 281,925 512,925" fill="none" stroke="#33404A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <polyline points="758,954 758,925 512,925" fill="none" stroke="#33404A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <polyline points="512,925 512,893" fill="none" stroke="#33404A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="512,893 515.6,902.0 508.4,902.0" fill="#33404A" />
+  <polyline points="267,597 267,557" fill="none" stroke="#33404A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="267,557 270.6,566.0 263.4,566.0" fill="#33404A" />
+  <polyline points="267,474 267,433" fill="none" stroke="#33404A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="267,433 270.6,442.0 263.4,442.0" fill="#33404A" />
+  <polyline points="449,381 502,381 502,714 555,714" fill="none" stroke="#33404A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="555,714 546.0,717.6 546.0,710.4" fill="#33404A" />
+  <polyline points="749,650 749,619" fill="none" stroke="#33404A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="749,619 752.6,628.0 745.4,628.0" fill="#33404A" />
+  <polyline points="749,513 749,478" fill="none" stroke="#33404A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="749,478 752.6,487.0 745.4,487.0" fill="#33404A" />
+  <polyline points="749,394 749,359" fill="none" stroke="#33404A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="749,359 752.6,368.0 745.4,368.0" fill="#33404A" />
+  <polyline points="940,307 991,307 991,714 946,714" fill="none" stroke="#33404A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="946,714 955.0,710.4 955.0,717.6" fill="#33404A" />
+  <text x="1012" y="512" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#44515E" transform="rotate(-90 1012 512)">Пока остаются карточки</text>
+  <polyline points="890,262 890,180" fill="none" stroke="#33404A" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="890,180 893.6,189.0 886.4,189.0" fill="#33404A" />
+  <rect x="83" y="111" width="366" height="73" rx="9" ry="9" fill="#D9EFDF" stroke="#33404A" stroke-width="1.65" />
+  <text x="266.0" y="143.5" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" text-anchor="middle" fill="#20252D">Исходный порядок</text>
+  <text x="266.0" y="167.5" font-family="Arial, Helvetica, sans-serif" font-size="16.3" font-weight="400" text-anchor="middle" fill="#20252D">Без расчёта баллов и поправок</text>
+  <rect x="560" y="103" width="386" height="77" rx="9" ry="9" fill="#D9EFDF" stroke="#33404A" stroke-width="1.65" />
+  <text x="753.0" y="137.5" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" text-anchor="middle" fill="#20252D">Персонализированная лента</text>
+  <text x="753.0" y="161.5" font-family="Arial, Helvetica, sans-serif" font-size="16.3" font-weight="400" text-anchor="middle" fill="#20252D">Все 100 карточек размещены</text>
+  <rect x="84" y="324" width="365" height="109" rx="9" ry="9" fill="#FBF0C8" stroke="#33404A" stroke-width="1.65" />
+  <text x="266.5" y="350" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#20252D">Поправка за актуальность</text>
+  <text x="100" y="377" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#20252D">+10</text>
+  <text x="143" y="377" font-family="Arial, Helvetica, sans-serif" font-size="15.0" font-weight="400" text-anchor="start" fill="#20252D">Публикация 0–6 дней назад, срок не истёк</text>
+  <text x="100" y="402" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#20252D">−80</text>
+  <text x="143" y="402" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#20252D">Срок актуальности истёк</text>
+  <text x="143" y="421" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#44515E">Карточка остаётся в каталоге</text>
+  <rect x="84" y="474" width="365" height="83" rx="9" ry="9" fill="#E9E3F8" stroke="#33404A" stroke-width="1.65" />
+  <text x="266.5" y="502" font-family="Arial, Helvetica, sans-serif" font-size="19.5" font-weight="700" text-anchor="middle" fill="#20252D">Базовый скор · от 0 до 100</text>
+  <text x="266.5" y="535" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#20252D">50G + 30P + 15T + 5V</text>
+  <rect x="84" y="597" width="365" height="172" rx="9" ry="9" fill="#DEF0FA" stroke="#33404A" stroke-width="1.65" />
+  <text x="266.5" y="626" font-family="Arial, Helvetica, sans-serif" font-size="19.2" font-weight="700" text-anchor="middle" fill="#20252D">Четыре коэффициента от 0 до 1</text>
+  <text x="109" y="655" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#20252D">G</text>
+  <text x="142" y="655" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#20252D">География направлений</text>
+  <text x="109" y="686" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#20252D">P</text>
+  <text x="142" y="686" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#20252D">Стадия путешествия</text>
+  <text x="109" y="717" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#20252D">T</text>
+  <text x="142" y="717" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#20252D">Темы карточки и интересы</text>
+  <text x="109" y="748" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#20252D">V</text>
+  <text x="142" y="748" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#20252D">Вертикали карточки и пресейлов</text>
+  <rect x="555" y="262" width="391" height="97" rx="9" ry="9" fill="#D9EFDF" stroke="#33404A" stroke-width="1.65" />
+  <text x="750.5" y="296.0" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" text-anchor="middle" fill="#20252D">Выбрать максимальный скор</text>
+  <text x="750.5" y="320.0" font-family="Arial, Helvetica, sans-serif" font-size="16.3" font-weight="400" text-anchor="middle" fill="#20252D">При равенстве выше карточка, которая</text>
+  <text x="750.5" y="341.0" font-family="Arial, Helvetica, sans-serif" font-size="16.3" font-weight="400" text-anchor="middle" fill="#20252D">раньше стояла в исходной ленте.</text>
+  <rect x="555" y="394" width="391" height="84" rx="9" ry="9" fill="#E9E3F8" stroke="#33404A" stroke-width="1.65" />
+  <text x="750.5" y="432.0" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" text-anchor="middle" fill="#20252D">Итоговый скор на позиции</text>
+  <text x="750.5" y="456.0" font-family="Arial, Helvetica, sans-serif" font-size="16.3" font-weight="400" text-anchor="middle" fill="#20252D">Базовый скор + все применимые поправки</text>
+  <rect x="555" y="513" width="391" height="106" rx="9" ry="9" fill="#FBF0C8" stroke="#33404A" stroke-width="1.65" />
+  <text x="750.5" y="541" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" text-anchor="middle" fill="#20252D">Штрафы за соседство</text>
+  <text x="575" y="568" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#20252D">−5</text>
+  <text x="615" y="568" font-family="Arial, Helvetica, sans-serif" font-size="15.5" font-weight="400" text-anchor="start" fill="#20252D">Тот же тип материала, что у предыдущей</text>
+  <text x="575" y="591" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#20252D">−5</text>
+  <text x="615" y="591" font-family="Arial, Helvetica, sans-serif" font-size="15.5" font-weight="400" text-anchor="start" fill="#20252D">Две полноширинные карточки подряд</text>
+  <text x="750.5" y="611" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="400" text-anchor="middle" fill="#44515E">На первой позиции оба штрафа равны нулю</text>
+  <rect x="555" y="650" width="391" height="119" rx="9" ry="9" fill="#DEF0FA" stroke="#33404A" stroke-width="1.65" />
+  <text x="750.5" y="684.5" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" text-anchor="middle" fill="#20252D">Отбор по формату ряда</text>
+  <text x="750.5" y="708.5" font-family="Arial, Helvetica, sans-serif" font-size="16.3" font-weight="400" text-anchor="middle" fill="#20252D">В начале ряда подходит любой формат.</text>
+  <text x="750.5" y="729.5" font-family="Arial, Helvetica, sans-serif" font-size="16.3" font-weight="400" text-anchor="middle" fill="#20252D">После вертикальной выбираем ей пару.</text>
+  <text x="750.5" y="750.5" font-family="Arial, Helvetica, sans-serif" font-size="16.3" font-weight="400" text-anchor="middle" fill="#20252D">Одна без пары занимает весь ряд.</text>
+  <rect x="328" y="829" width="368" height="64" rx="9" ry="9" fill="#FBF0C8" stroke="#33404A" stroke-width="1.65" />
+  <text x="512.0" y="857.0" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" text-anchor="middle" fill="#20252D">Есть сигналы в профиле?</text>
+  <text x="512.0" y="881.0" font-family="Arial, Helvetica, sans-serif" font-size="16.3" font-weight="400" text-anchor="middle" fill="#20252D">Стадия, интересы, направления или услуги</text>
+  <rect x="75" y="954" width="412" height="86" rx="9" ry="9" fill="#F8E3EB" stroke="#33404A" stroke-width="1.65" />
+  <text x="281.0" y="982.5" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" text-anchor="middle" fill="#20252D">Профиль пользователя</text>
+  <text x="281.0" y="1006.5" font-family="Arial, Helvetica, sans-serif" font-size="16.3" font-weight="400" text-anchor="middle" fill="#20252D">Стадия, интересы и пресейлы</text>
+  <text x="281.0" y="1027.5" font-family="Arial, Helvetica, sans-serif" font-size="16.3" font-weight="400" text-anchor="middle" fill="#20252D">с направлениями и услугами</text>
+  <rect x="552" y="954" width="412" height="86" rx="9" ry="9" fill="#F8E3EB" stroke="#33404A" stroke-width="1.65" />
+  <text x="758.0" y="982.5" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" text-anchor="middle" fill="#20252D">Каталог из 100 карточек</text>
+  <text x="758.0" y="1006.5" font-family="Arial, Helvetica, sans-serif" font-size="16.3" font-weight="400" text-anchor="middle" fill="#20252D">Разметка, даты, формат</text>
+  <text x="758.0" y="1027.5" font-family="Arial, Helvetica, sans-serif" font-size="16.3" font-weight="400" text-anchor="middle" fill="#20252D">и исходный порядок</text>
+</svg>

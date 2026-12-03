@@ -37,6 +37,7 @@
 @media(max-width:970px){.phone-column{width:min(calc((100% - 64px)/2),265px)}}
 @media(max-width:640px){.phone-column{width:min(100%,265px)}}
 .feed-card--wide{grid-column:span 2;aspect-ratio:732/624}
+.feed-card--adapted img{object-fit:contain}
 
 /* Icons supplied with the project. */
 .ui-icon{display:inline-block;width:1em;height:1em;flex:none;object-fit:contain}
